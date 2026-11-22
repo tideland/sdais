@@ -111,7 +111,8 @@ workspace under `implementation/`.
     │   ├── v1/
     │   │   └── <anything>.md ← initial loose prose; any filename, any format
     │   └── v2/
-    │       └── <same names>  ← snapshot written when the RequirementsEngineer applies an accepted proposal
+    │       ├── <same names>  ← snapshot written when the RequirementsEngineer applies an accepted proposal or interview
+    │       └── environment.md ← environment prose from the interview rounds
     ├── tspec/
     │   ├── v1/
     │   │   └── <anything>.md ← initial prose about existing system + desired changes
@@ -133,13 +134,14 @@ workspace under `implementation/`.
     │   └── v2/
     │       └── ...            ← only items new or amended in v2
     ├── props/                  ← Solution Proposals; one dir per round and agent
-    │   ├── gspec/v<R>/           ← RequirementsEngineer rounds (GSP)
-    │   ├── tspec/v<R>/           ← TransformationEngineer rounds (TSP)
+    │   ├── gspec/v<R>/           ← RequirementsEngineer rounds (interview or GSP)
+    │   ├── tspec/v<R>/           ← TransformationEngineer rounds (interview or TSP)
     │   ├── rsf/v<R>/             ← SemanticAuditor rounds (RSP)
     │   ├── env/v<R>/             ← Grounder rounds (ESP)
     │   ├── adf/v<R>/             ← Architect rounds (ADP)
     │   └── impl/v<R>/            ← Reviewer rounds (IMP), applied by the Refiner
     │       ├── report.md                 ← findings or context; Result field
+    │       ├── interview.md              ← environment form (interview rounds of gspec/tspec only)
     │       ├── prop-a-<short-slug>.md    ← Recommended proposal
     │       ├── prop-b-<short-slug>.md    ← Alternative proposal
     │       ├── prop-c-<short-slug>.md    ← second Alternative (required for impl)
@@ -174,10 +176,10 @@ workspace under `implementation/`.
 
 **Version directory semantics:**
 
-- Each `gspec/v<N>/` directory is an immutable, complete prose snapshot. The human writes `gspec/v1/`; the RequirementsEngineer writes `gspec/v<N+1>/` only when it applies the proposal the human accepted in `props/gspec/`. Spec files contain prose only. The highest version whose round reports `Cleared` is the clean spec used for RSF generation.
+- Each `gspec/v<N>/` directory is an immutable, complete prose snapshot. The human writes `gspec/v1/`; the RequirementsEngineer writes `gspec/v<N+1>/` only when it applies the proposal the human accepted in `props/gspec/` or the answers of an interview round. Interview answers go into `environment.md` (see [Environment Interview](#environment-interview)). Spec files contain prose only. The highest version whose round reports `Cleared` is the clean spec used for RSF generation.
 - Each `tspec/v<N>/` directory follows the same rules for the TransformationEngineer, with its rounds in `props/tspec/`; the highest clean version is used for TRS and CDF generation.
 - Each `rsf/v<N>/` directory contains all RSF items that are new or amended in version N. Items unchanged since their introduction remain in their original version directory and are still authoritative. A new RSF version is written by the human, by the RequirementsEngineer, or by the SemanticAuditor or Grounder when it applies an accepted Solution Proposal. Analyzer findings are appended as `## Findings` sections within the staged copies in `rsf/v<N+1>/`.
-- Each `props/<domain>/v<R>/` directory is one round of the agent owning that domain: `report.md` with all questions or findings of the round and, when there are any, at least three Solution Proposals with status Draft. Rounds are immutable history except for the status changes defined in Solution Proposals.
+- Each `props/<domain>/v<R>/` directory is one round of the agent owning that domain: `report.md` with all questions or findings of the round and, when there are any, at least three Solution Proposals with status Draft. An interview round in `props/gspec/` or `props/tspec/` holds `report.md` and `interview.md` and no proposals. Rounds are immutable history except for the status changes defined in Solution Proposals.
 - Each `trs/v<N>/` directory contains TRS items introduced or amended in version N. Version semantics match those of `rsf/`.
 - Each `cdf/v<N>/` directory contains CDF files for that transformation pass. CDFs are not versioned like RSF items; a new version directory is used when a new transformation pass is initiated.
 - Each `props/adf/v<R>/` directory is one Architect round: `report.md` with the architectural context and Result (`Proposed` when proposals are written; `Applied` after the accepted proposal has been applied), plus ADP proposal files following the same conventions as other agent proposals.
@@ -255,7 +257,11 @@ Earlier versions of SDAIS embedded the authoring date in filenames (e.g. `rsf-my
 
 ```mermaid
 flowchart TD
-    P["Human: loose prose<br/>sdais/gspec/v1/<br/>any filenames, any format"] --> RE1["AI: RequirementsEngineer<br/>round sdais/props/gspec/vR/<br/>questions + at least three GSPs"]
+    P["Human: loose prose<br/>sdais/gspec/v1/<br/>any filenames, any format"] --> EI{"Environment<br/>dimensions open?"}
+    EI -- yes --> IV["AI: RequirementsEngineer<br/>interview round sdais/props/gspec/vR/<br/>interview.md form"]
+    IV --> IH["Human fills in the form<br/>Status: Answered (ask more)<br/>or Delegated (It's your part, AI.)"]
+    IH -- "re-run: writes gspec/vN+1/environment.md" --> EI
+    EI -- "no, or Delegated" --> RE1["AI: RequirementsEngineer<br/>round sdais/props/gspec/vR/<br/>questions + at least three GSPs"]
     RE1 --> Q{"Open questions?"}
     Q -- yes --> QA["Human accepts exactly one GSP<br/>re-run applies it to gspec/vN+1/"]
     QA --> RE1
@@ -386,8 +392,27 @@ paragraphs, conversation fragments, or any other form are all accepted.
 #### Step 0.2 — Run the RequirementsEngineer
 
 Run the RequirementsEngineer from the project root with the prompt from
-`sdais/prompts/requirements-engineer.md`. Each run is one clarification
-**round** written to `sdais/props/gspec/v<R>/` (see
+`sdais/prompts/requirements-engineer.md`. Each run is one **round** written to
+`sdais/props/gspec/v<R>/`.
+
+The first rounds are **interview rounds** about the environment (see
+[Environment Interview](#environment-interview)). Customers rarely write down
+the operating systems, user interfaces, existing systems, dependencies, or
+deployment they take for granted. The agent checks the prose against a fixed
+catalogue of environment dimensions and asks about every open one in
+`interview.md`, a form with checkboxes and text fields. Fill it in, then set
+its `**Status:**`:
+
+- `Answered`: the next run writes your answers into `environment.md` in a new
+  snapshot `sdais/gspec/v<N+1>/` and asks follow-up questions about anything
+  still open.
+- `Delegated` ("It's your part, AI."): the next run writes your answers,
+  decides every question still open on its own, lists those decisions at the
+  end of `environment.md`, closes the interview, and continues with the
+  clarification rounds in the same run.
+
+The interview is skipped when the prose already settles every relevant
+dimension. After that, each run is a clarification round (see
 [Solution Proposals](#solution-proposals)):
 
 - `report.md` lists every question that blocks deterministic RSF generation —
@@ -404,7 +429,8 @@ Run the RequirementsEngineer from the project root with the prompt from
   assumptions it made.
 
 The spec files themselves stay pure prose: no markers or question sections are
-written into them.
+written into them. Interview answers and AI decisions in `environment.md` are
+binding, just like accepted answers.
 
 The agent also recognizes explicit pinned references such as
 `sdais/library/tds/v1/tds.md`. It reads a referenced file to understand its
@@ -438,7 +464,11 @@ RSF in the same run. It reads the clean spec files and writes one RSF
 item file per derived requirement into `sdais/rsf/v1/`. Each generated item
 carries a `**Source:**` field listing the spec file(s) it was derived from and,
 when applicable, a `**Libraries:**` field containing only the pinned references
-that govern that item.
+that govern that item. From `environment.md` it derives `C-` items (target
+platform, user interface, language, dependency policy, deployment form) and
+`E-` items: `**Verified:** Pending` for infrastructure that must already exist,
+and `**Verified:** Provisioned` for infrastructure this project creates or
+deploys onto.
 
 #### Step 0.5 — Human review of generated RSF
 
@@ -518,7 +548,7 @@ Environment (`E-`) items carry an additional field set by the Grounder:
 Related: [FR-NNNN]
 ```
 
-`**Verified:**` values: `Pending` (initial, set by human at authoring), `true` (confirmed by Grounder), `false` is not used — an unconfirmed element produces an `ENV-UNRESOLVABLE` finding appended to the item file and the field remains `Pending`.
+`**Verified:**` values: `Pending` (initial, set by human at authoring), `true` (confirmed by Grounder), `Provisioned` (the element is created by this project, typically derived from `environment.md`; the Grounder does not verify it), `false` is not used — an unconfirmed element produces an `ENV-UNRESOLVABLE` finding appended to the item file and the field remains `Pending`.
 
 **Rules:**
 - The `## Requirement` section text is the authoritative, current formulation. When an item is fixed in place the section text is rewritten; the old wording is not preserved above the `—` separator (the applied RSF Solution Proposal, any `## Findings` section, and git history preserve the rationale).
@@ -602,6 +632,10 @@ The Grounder reads every `E-` item and attempts to confirm that each named infra
 | **Provision** | The element is created by this project | No requirement change; recorded as a binding waiver and not verified again |
 
 Accept exactly one proposal and re-run the Grounder. It writes the changes to `sdais/rsf/v<N+1>/`, marks the proposal `Applied`, and verifies again. If the applied proposal changed anything other than `E-` items, re-run the SemanticAuditor on the new version first.
+
+`E-` items with `**Verified:** Provisioned` are not verified. The
+Grounder lists them as provisioned, just like elements an applied
+`Provision` covers.
 
 Library files are not infrastructure and are never converted to E-items. The
 Grounder may read an adopted contract only when needed to understand an E-item;
@@ -806,7 +840,7 @@ Refiner consume. Legacy mode retains the earlier in-place handoff.
 
 ### SpecificationEngineer Archetype
 
-Both RequirementsEngineer and TransformationEngineer are instances of the SpecificationEngineer archetype: each accepts free-form prose, refines it through an iterative clarification loop, and produces formal SDAIS artefacts. RequirementsEngineer produces RSF items from `sdais/gspec/`; TransformationEngineer produces TRS items and CDF files from `sdais/tspec/`. The clarification protocol is identical: each run is a round under `sdais/props/gspec/` or `sdais/props/tspec/` with a report of open questions and at least three Solution Proposals answering all of them; the human accepts exactly one, and the next run applies it to a new prose snapshot. The output schema differs between the two agents.
+Both RequirementsEngineer and TransformationEngineer are instances of the SpecificationEngineer archetype: each accepts free-form prose, refines it through an iterative clarification loop, and produces formal SDAIS artefacts. RequirementsEngineer produces RSF items from `sdais/gspec/`; TransformationEngineer produces TRS items and CDF files from `sdais/tspec/`. Both start with the same environment interview (see [Environment Interview](#environment-interview)); the TransformationEngineer asks about the as-is and the to-be environment. The clarification protocol is identical: each run is a round under `sdais/props/gspec/` or `sdais/props/tspec/` with a report of open questions and at least three Solution Proposals answering all of them; the human accepts exactly one, and the next run applies it to a new prose snapshot. The output schema differs between the two agents.
 
 Both engineers recognize explicit pinned library references in the highest input
 version, read them for defined terms, preserve them through later prose
@@ -851,7 +885,7 @@ Create `sdais/tspec/v1/` and write one or more files describing the existing sys
 
 #### Step 0.2 — Run the TransformationEngineer
 
-Run the TransformationEngineer with the prompt from `sdais/prompts/transformation-engineer.md`. It works exactly like the RequirementsEngineer in Step 0 of SDAIS-G, writing its rounds to `sdais/props/tspec/v<R>/`: a `report.md` with every question about passages that are ambiguous, use undefined terms, make tacit assumptions about legacy system behaviour, or state transformation goals without measurable targets, and at least three **tspec Solution Proposals (TSP)** — Recommended, Alternative, and Own — that answer all questions coherently. Answers about existing behaviour state their evidence (code path, configuration key, document) or are listed as assumptions under Compromises.
+Run the TransformationEngineer with the prompt from `sdais/prompts/transformation-engineer.md`. It works exactly like the RequirementsEngineer in Step 0 of SDAIS-G, writing its rounds to `sdais/props/tspec/v<R>/`. It also starts with environment interview rounds. Each dimension has an **as-is** part (the existing system) and a **to-be** part (the transformed target). The agent inspects build files, manifests, deployment descriptors, and configuration of the existing codebase and pre-ticks what they show, citing the path; you confirm or correct. `Answered` and `Delegated` work as in SDAIS-G and write `sdais/tspec/v<N+1>/environment.md`. AI-decided as-is values have no evidence and lead to `Low` confidence. Afterwards each clarification round writes a `report.md` with every question about passages that are ambiguous, use undefined terms, make tacit assumptions about legacy system behaviour, or state transformation goals without measurable targets, and at least three **tspec Solution Proposals (TSP)** — Recommended, Alternative, and Own — that answer all questions coherently. Answers about existing behaviour state their evidence (code path, configuration key, document) or are listed as assumptions under Compromises.
 
 #### Step 0.3 — Accept one proposal
 
@@ -1377,7 +1411,7 @@ Review extensions (see Custom Agents Extension) add their own categories.
 - **Last modified:** v<N> (<YYYY-MM-DD>)
 - **Source:** sdais/gspec/v<N>/filename.md  ← omit when item was authored directly without Step 0
 - **Libraries:** sdais/library/<library-id>/v<N>/<file>[#<anchor>]  ← optional; comma-separated
-- **Verified:** Pending | true    ← Environment items only; omitted for all other types
+- **Verified:** Pending | true | Provisioned    ← Environment items only; omitted for all other types
 
 ## Requirement
 
@@ -1415,6 +1449,122 @@ without the field remain valid.
 
 ---
 
+## Environment Interview
+
+Customers rarely write down the environment they take for granted: the
+operating systems in use, the user interface they expect, the systems and
+technologies already in place, and how software gets deployed. Requirements
+written without this information look complete but go wrong later. Before
+their clarification rounds, the RequirementsEngineer and the
+TransformationEngineer therefore run **interview rounds** about the
+environment only.
+
+### Dimension catalogue
+
+The agent asks only about dimensions that apply to the kind of system
+described and that the prose does not settle yet:
+
+| Dimension | Typical questions |
+|---|---|
+| Operating systems and platforms | OS families and versions, CPU architectures, mobile platforms |
+| User interface | CLI, TUI, desktop GUI, web, mobile, API only; browsers; locale and languages; accessibility |
+| Language and runtime | Mandated or preferred languages, runtime versions, toolchains |
+| Existing systems and integrations | Databases, services, identity and authentication, file shares, message brokers the system must use |
+| Dependency policy | Allowed or forbidden libraries and technologies, licence constraints |
+| Deployment and distribution | Single binary, package, container, installer; cloud, on-premises, edge; who installs it |
+| Operations | Configuration sources, logging, monitoring, updates, backups |
+| Data | Volumes, storage locations, retention, data residency |
+| Security and compliance | Network zones, secrets handling, regulations, audits |
+| Hardware and network | Resource limits, offline operation, bandwidth, latency |
+| Development environment | Version control, CI, build tools, code hosting |
+
+For the TransformationEngineer, each dimension has an **as-is** part (the
+existing system) and a **to-be** part (the transformed target). It pre-ticks
+as-is values it finds in the existing codebase and cites the path.
+
+### Interview round
+
+An interview round lives in the same round sequence as the clarification rounds
+(`props/gspec/v<R>/` or `props/tspec/v<R>/`). Its `report.md` has
+`**Result:** Interview` and `**Interview:** Open` and lists the open
+dimensions. It has no proposals. The form is `interview.md`:
+
+```markdown
+# RequirementsEngineer Interview v1
+
+- **Status:** Open
+- **Round:** v1 (2026-11-22)
+- **Input:** gspec v1
+
+> Fill in what you know. Then set Status to `Answered` to be asked about what
+> is still open, or to `Delegated` — "It's your part, AI." — to let the agent
+> decide everything still open and continue.
+
+## Operating systems and platforms
+
+### I1: On which operating systems must the tool run?
+
+- [ ] Linux
+- [ ] macOS
+- [ ] Windows
+- [ ] Other:
+- [ ] Your part, AI
+
+**Details:**
+
+## Deployment and distribution
+
+### I2: How is the tool delivered to its users?
+
+- [x] Single static binary (from idea.md)
+- [ ] OS package (deb, rpm, Homebrew)
+- [ ] Container image
+- [ ] Other:
+- [ ] Your part, AI
+
+**Details:**
+```
+
+Questions are numbered `I<n>` within the round. A round has at most twelve
+questions, most decisive first. Each question offers checkbox options where
+options fit, an `Other:` box, a `Your part, AI` box that leaves this one
+question to the agent, and a `**Details:**` line. Free-text questions have an
+`**Answer:**` line instead. Options the prose already implies come pre-ticked,
+with their source in parentheses.
+
+### Status and settling
+
+| Status | Set by | Effect on the next run |
+|---|---|---|
+| `Open` | agent | Nothing is applied; the agent reminds the human and stops. The round is not rejected. |
+| `Answered` | human | Answers are written into `environment.md` in a new snapshot `gspec/v<N+1>/` or `tspec/v<N+1>/`; questions ticked `Your part, AI` are decided by the agent; a follow-up interview round asks about dimensions still open or opened by the answers (for example a web UI leads to browsers and hosting). Without open dimensions the interview closes. |
+| `Delegated` | human | "It's your part, AI." Answers are written as for `Answered`, and the agent decides every question still unanswered. The interview is closed and the clarification rounds start in the same run. |
+| `Applied` | agent | Set after the answers are written. |
+
+`environment.md` is pure prose with one `## <Dimension>` section per dimension.
+Later rounds extend these sections instead of repeating them. The
+TransformationEngineer adds `### As-is` and `### To-be` subsections and the
+evidence path of every as-is statement. A value the agent decided reads like
+any other spec statement. It is also listed in a closing section,
+`## Decided by the RequirementsEngineer` (or `TransformationEngineer`), so a
+human can review it later. Interview answers and AI decisions are binding, just
+like the answers of an applied proposal.
+
+The interview is closed once a round's form has status `Delegated` or a
+report records `**Interview:** Closed`. That happens automatically when no
+relevant dimension is open. Environment gaps found later, for example
+after a human edits the prose, become ordinary clarification questions.
+
+During RSF generation, `environment.md` yields `C-` items (target platform,
+user interface, language, dependency policy, deployment form) and `E-` items:
+`**Verified:** Pending` for infrastructure that must already exist, which the
+Grounder verifies, and `**Verified:** Provisioned` for infrastructure this
+project creates or deploys onto, which the Grounder does not verify. The
+TransformationEngineer turns as-is statements into `TRS-C` items. To-be
+statements drive its CDFs.
+
+---
+
 ## Solution Proposals
 
 Six agents resolve what they find through **Solution Proposals** instead of isolated per-item answers: each proposal resolves *all* questions or findings of a round with one coherent strategy, so the result stays homogeneous and the loop converges. All proposals live under `sdais/props/`, one directory per round.
@@ -1428,7 +1578,7 @@ Six agents resolve what they find through **Solution Proposals** instead of isol
 | adf | Architect | `props/adf/v<R>/` | `ADP-<R>-<X>` | Architecture concept (all active RSF items) | `adf/v<R>/` (full ADF set, all Approved+Accepted) |
 | impl | Reviewer (proposes), Refiner (applies) | `props/impl/v<R>/` | `IMP-<R>-<X>` | Review findings `F<n>` | implementation code and tests |
 
-Rounds are numbered from 1 per domain and increase with every run of the owning agent. Each run first settles the previous round, then analyses, then writes the next round. In the impl domain the work is split: the Reviewer proposes and the Refiner applies; see Implementation Review Loop.
+Rounds are numbered from 1 per domain and increase with every run of the owning agent. Each run first settles the previous round, then analyses, then writes the next round. In the impl domain the work is split: the Reviewer proposes and the Refiner applies; see Implementation Review Loop. The gspec and tspec sequences also contain interview rounds without proposals; see [Environment Interview](#environment-interview).
 
 ### Round report — `report.md`
 
@@ -1761,6 +1911,9 @@ Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
 sdais/library/library-id/v1/file.md; delete the line if none.
+Verified: Pending for an element that must already exist (the Grounder
+verifies it and sets true); Provisioned for an element this project creates
+or deploys onto (the Grounder does not verify it).
 -->
 
 ## Requirement

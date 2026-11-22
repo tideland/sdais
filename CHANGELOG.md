@@ -86,6 +86,25 @@ version will advance to v1.0.0 on first stable release.
 - **Custom auditors are review extensions.** Custom agents whose Triggers name
   the review round are applied by the Reviewer in the same round, so their
   findings share its report and proposals.
+- **Environment interview.** Customers often leave out the environment they
+  take for granted. So before their clarification rounds the
+  RequirementsEngineer and TransformationEngineer run interview rounds about
+  environment dimensions the prose leaves open: operating systems, user
+  interface, language and runtime, existing systems, dependency policy,
+  deployment, operations, data, security, hardware, and development
+  environment. Each round is an `interview.md` form with checkboxes and text
+  fields in `props/gspec|tspec/v<R>/`. The human sets its status to
+  `Answered` (ask more) or `Delegated` ("It's your part, AI."), and a
+  per-question `Your part, AI` box delegates a single question. The next run
+  writes the answers, plus the values the agent decided on delegation, into
+  `environment.md` of a new gspec/tspec snapshot. After `Delegated` it
+  continues with the normal clarification rounds. The TransformationEngineer
+  asks about the as-is and the to-be environment and pre-ticks as-is values
+  found in the codebase.
+- **Provisioned environment items.** RSF generation turns `environment.md`
+  into `C-` items and `E-` items. An `E-` item for infrastructure the project
+  creates gets `**Verified:** Provisioned`, and the Grounder reports it as
+  provisioned instead of failing to find it.
 
 ### Changed
 

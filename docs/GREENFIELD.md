@@ -13,7 +13,11 @@ flowchart TD
     A([Start]) --> B[Step −1\nInstall scaffold]
     B --> B2{Draft prose?}
     B2 -- Yes --> B3[Step 0\nWrite loose prose\nsdais/gspec/v1/]
-    B3 --> B4[RequirementsEngineer\nround sdais/props/gspec/vR/]
+    B3 --> BI{Environment\ndimensions open?}
+    BI -- Yes --> BJ[RequirementsEngineer\ninterview round\ninterview.md form]
+    BJ --> BK[Fill in the form\nAnswered or Delegated\nre-run writes environment.md]
+    BK --> BI
+    BI -- No / Delegated --> B4[RequirementsEngineer\nround sdais/props/gspec/vR/]
     B4 --> B5{Open questions?}
     B5 -- Yes --> B6[Accept exactly one\ngspec Solution Proposal\nre-run applies it]
     B6 --> B4
@@ -162,7 +166,7 @@ Use Step 0 when you have a clear idea of what you want but struggle to express i
 ### How it works
 
 1. Create `sdais/gspec/v1/` and write one or more files describing what the system should do. No filename convention or format constraint applies — bullet points, paragraphs, or any mixture.
-2. Run the **RequirementsEngineer**. Each run is one round in `sdais/props/gspec/v<R>/`: `report.md` lists every question that blocks RSF generation, each with the quoted passage it concerns, and at least three **gspec Solution Proposals (GSP)** answer all questions at once — `prop-a-*` is the **Recommended** answer set, `prop-b-*` (optionally `prop-c-*`) an **Alternative** strategy, and `prop-own.md` a template for **your own** answers. Each proposal states its strategy, one answer per question, the exact prose changes, the impact on other passages, and its compromises (narrowed scope, deferred features, assumptions). Your spec files stay pure prose.
+2. Run the **RequirementsEngineer**. Each run is one round in `sdais/props/gspec/v<R>/`. The first rounds are **interview rounds** about the environment you might take for granted: operating systems, user interface, existing systems and dependencies, deployment, operations, and more. The agent asks only about dimensions your prose leaves open, in `interview.md`, a form with checkboxes and text fields. Fill it in and set its `**Status:**` to `Answered` (the next run writes your answers to `sdais/gspec/v<N+1>/environment.md` and asks about what is still open) or `Delegated`, meaning "It's your part, AI.": the next run decides everything still open, lists those decisions at the end of `environment.md`, and moves on. A `Your part, AI` box on a single question delegates just that question. After the interview, each clarification round's `report.md` lists every question that blocks RSF generation, each with the quoted passage it concerns, and at least three **gspec Solution Proposals (GSP)** answer all questions at once — `prop-a-*` is the **Recommended** answer set, `prop-b-*` (optionally `prop-c-*`) an **Alternative** strategy, and `prop-own.md` a template for **your own** answers. Each proposal states its strategy, one answer per question, the exact prose changes, the impact on other passages, and its compromises (narrowed scope, deferred features, assumptions). Your spec files stay pure prose.
 3. Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`. Feedback for the next round goes under `## Notes`.
 4. Re-run the RequirementsEngineer. It applies the accepted proposal to a new snapshot `sdais/gspec/v<N+1>/` and analyses again. Accepting none or more than one yields new alternatives. Accepted answers are binding and not asked again. Repeat until a round reports `Result: Cleared`.
 5. In the run that reports `Cleared`, the agent generates the RSF: it reads the clean spec files and writes one RSF item file per derived requirement into `sdais/rsf/v1/`, each carrying a `**Source:**` field pointing to the spec file it was derived from and, where explicitly adopted, the smallest applicable `**Libraries:**` set.
@@ -196,7 +200,7 @@ Sequence numbers start at `0001` and are never reused. Items retired during an a
 
 **Constraints (C):** Hard rules that narrow the solution space without describing a feature. "The implementation must use Go 1.22 or later."
 
-**Environment (E):** Runtime or deployment facts the AI must know. Set `**Verified:** Pending` on every E- item at authoring; the Grounder sets it to `true` after confirming the element exists.
+**Environment (E):** Runtime or deployment facts the AI must know. Set `**Verified:** Pending` on every E- item at authoring; the Grounder sets it to `true` after confirming the element exists. Use `**Verified:** Provisioned` for an element this project creates itself; the Grounder does not verify it.
 
 **Acceptance Criteria (AC):** Programmatically verifiable conditions. Specify inputs, expected outputs, and observable side-effects. Every FR must be covered by at least one AC.
 

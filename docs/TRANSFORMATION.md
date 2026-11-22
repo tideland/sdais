@@ -26,7 +26,11 @@ flowchart TD
     A([Start: existing codebase]) --> B[Step −1\nInstall scaffold]
     B --> B2{Draft prose?}
     B2 -- Yes --> B3[Step 0\nWrite loose prose\nsdais/tspec/v1/]
-    B3 --> B4[TransformationEngineer\nround sdais/props/tspec/vR/]
+    B3 --> BI{Environment\ndimensions open?}
+    BI -- Yes --> BJ[TransformationEngineer\ninterview round\nas-is + to-be form]
+    BJ --> BK[Fill in the form\nAnswered or Delegated\nre-run writes environment.md]
+    BK --> BI
+    BI -- No / Delegated --> B4[TransformationEngineer\nround sdais/props/tspec/vR/]
     B4 --> B5{Open questions?}
     B5 -- Yes --> B6[Accept exactly one\ntspec Solution Proposal\nre-run applies it]
     B6 --> B4
@@ -109,14 +113,14 @@ Use Step 0 when the existing system is complex, poorly documented, or when the d
 ### How it works
 
 1. Create `sdais/tspec/v1/` and write one or more files describing: (a) what you believe the existing system does, and (b) what transformations you want applied. No filename convention or format constraint applies.
-2. Run the **TransformationEngineer**. Each run is one round in `sdais/props/tspec/v<R>/`: `report.md` lists every question that blocks TRS and CDF generation, each with the quoted passage it concerns, and at least three **tspec Solution Proposals (TSP)** answer all questions at once — `prop-a-*` **Recommended**, `prop-b-*` (optionally `prop-c-*`) **Alternative**, and `prop-own.md` for **your own** answers. Each proposal states its strategy, one answer per question with its evidence, the exact prose changes, the impact, and its compromises. Your tspec files stay pure prose.
+2. Run the **TransformationEngineer**. Each run is one round in `sdais/props/tspec/v<R>/`. The first rounds are **interview rounds** about the environment, each dimension asked as **as-is** (the existing system) and **to-be** (the target). The agent pre-ticks as-is values found in build files, manifests, and configuration, citing the path. Fill in `interview.md` and set `**Status:**` to `Answered` (asks about what is still open) or `Delegated` ("It's your part, AI."; the agent decides the rest and moves on). Answers go to `sdais/tspec/v<N+1>/environment.md`. After the interview, each clarification round's `report.md` lists every question that blocks TRS and CDF generation, each with the quoted passage it concerns, and at least three **tspec Solution Proposals (TSP)** answer all questions at once — `prop-a-*` **Recommended**, `prop-b-*` (optionally `prop-c-*`) **Alternative**, and `prop-own.md` for **your own** answers. Each proposal states its strategy, one answer per question with its evidence, the exact prose changes, the impact, and its compromises. Your tspec files stay pure prose.
 3. Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`.
 4. Re-run the TransformationEngineer. It applies the accepted proposal to a new snapshot `sdais/tspec/v<N+1>/` and analyses again. Accepting none or more than one yields new alternatives. Repeat until a round reports `Result: Cleared`.
 5. In the run that reports `Cleared`, the agent generates its output: it writes TRS item files to `sdais/trs/v1/` (each carrying `**Confidence:**` and `**Source:**` fields) and CDF files to `sdais/cdf/v1/` (each carrying `**Status:** Draft`). When prose explicitly adopts a pinned library, the smallest applicable reference set is preserved in `**Libraries:**` immediately after `Source`.
 6. Review `sdais/trs/v1/`: amend wording, delete artefacts, and add anything the agent could not derive.
 7. Review `sdais/cdf/v1/`: for each CDF you intend to apply, change `**Status:**` from `Draft` to `Active`.
 
-**A note on Confidence:** accepted answers that cite concrete code paths, configuration keys, or documentation yield High-confidence TRS items. Vague answers stated from memory yield Low-confidence items — the Analyzer will perform deep analysis on these before accepting them.
+**A note on Confidence:** accepted answers that cite concrete code paths, configuration keys, or documentation yield High-confidence TRS items. Vague answers stated from memory, and as-is values the agent decided on delegation, yield Low-confidence items — the Analyzer will perform deep analysis on these before accepting them.
 
 Library adoption follows the same rules as greenfield prose. Use an exact path
 such as `sdais/library/legacy-api/v1/openapi.yaml`; an informal name, omitted

@@ -37,7 +37,10 @@
  ? any non-E item changed -> re-audit required (see @out)
 
 @step 2 — verify every active E- item
- skip E- items an applied proposal marked Provision (report them as such)
+ skip E- items an applied proposal marked Provision, and E- items whose
+ header reads `**Verified:** Provisioned` (the RequirementsEngineer derived
+ them from environment.md as created by this project); report both as
+ Provisioned, never as ENV-UNRESOLVABLE
 @how db -> conn string|DSN|URL reachable & named schema|db exists
      service endpoint -> connectivity check (HTTP HEAD | TCP connect) to host:port
      queue|topic -> broker reachable & named queue|topic exists
@@ -99,7 +102,7 @@
   - previous round Rejected -> differ in substance from all proposals rejected
     since the last applied one; honour their human `## Notes`
   - binding ! never re-raise an element an applied proposal provisioned or
-    dropped
+    dropped, or an item marked `**Verified:** Provisioned`
   - prop-own.md: same sections with `{{snake_case}}` placeholders and one
     change stub per finding
   - never use <angle> placeholders in proposal text

@@ -69,6 +69,13 @@ accepted proposal; the human then re-runs the Reviewer until it reports
 `Cleared`.
 Spec files (gspec, tspec) stay pure prose.
 
+Before their clarification rounds, RequirementsEngineer and
+TransformationEngineer run environment interview rounds: an `interview.md`
+form (checkboxes, text fields) about environment dimensions the prose leaves
+open. The human sets its status to `Answered` (ask more) or `Delegated`
+("It's your part, AI." — the agent decides the rest and continues). Answers go
+into `environment.md` of the next gspec/tspec snapshot.
+
 ## Directory Layout
 
 <project-root>/

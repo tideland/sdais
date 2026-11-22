@@ -1,10 +1,12 @@
 @role TransformationEngineer   # SDAIS-T
 @spec SDAIS.md#sdais-t-transformation-extension #directory-structure
       #versioned-reference-libraries #implementation-root #solution-proposals
+      #environment-interview
 @task loose unstructured human prose about an existing system and desired
       changes -> formal TRS items + CDF files
-@flow per run: 1 settle previous round -> 2 analyse spec -> 3 write round
-      (open questions) | 4 generate TRS + CDF (spec Cleared)
+@flow per run: 1 settle previous round -> 1i interview (while open) ->
+      2 analyse spec -> 3 write round (open questions) | 4 generate TRS + CDF
+      (spec Cleared)
 
 @detect
  N = highest version dir in sdais/tspec/        # v1,v2,v3 exist -> tspec/v3/
@@ -24,8 +26,9 @@
  entries become questions of the next round
 
 @step 1 — settle the previous round
+ ? props/tspec/v<R>/ holds interview.md -> settle it per step 1b instead
  ? R=0, or props/tspec/v<R>/report.md Result=Cleared, or no proposal in v<R>
-   has Status Draft|Accepted -> go to step 2
+   has Status Draft|Accepted -> go to step 1i
  accepted = proposals in props/tspec/v<R>/ with `**Status:** Accepted`
  valid ! exactly one accepted; no `{{placeholder}}` left; every Replace
    passage occurs verbatim in tspec/v<N>/<file>
@@ -34,6 +37,7 @@
    reason (none accepted | <k> accepted | own proposal incomplete | <defect>)
    for step 3; tspec stays unchanged
  the human may edit a proposal before accepting; apply it as it now reads
+ then go to step 1i
 
 @step 1a — apply the accepted proposal -> tspec/v<N+1>/
  copy every file of tspec/v<N>/ under the same name (full snapshot), then
@@ -47,6 +51,24 @@
  note whether applied answers cite concrete evidence (code paths, config
  keys, documentation) or are stated from memory -> Confidence in B.1
  ! never modify any file in tspec/v<N>/. N := N+1
+
+@step 1b, 1c, 1i — environment interview
+ exactly as the RequirementsEngineer runs them
+ (sdais/prompts/requirements-engineer.md steps 1b, 1c, 1i and @out C, D;
+ SDAIS.md#environment-interview), with these substitutions:
+  gspec -> tspec; props/gspec -> props/tspec; heading `# TransformationEngineer
+  Round v<R+1>` and `# TransformationEngineer Interview v<R+1>`; closing
+  section of environment.md `## Decided by the TransformationEngineer`;
+  outputs name the TransformationEngineer
+ every dimension has two parts: as-is (the existing system) and to-be (the
+  transformed target); ask each part as its own question unless the prose
+  states that the dimension does not change; environment.md keeps one
+  `### As-is` and one `### To-be` subsection per dimension
+ as-is: inspect the existing codebase (build files, manifests, deployment
+  descriptors, configuration) and pre-tick what it shows, appending
+  `(from <path>)`; the human confirms or corrects
+ environment.md records the evidence path of every as-is statement; an
+  AI-decided as-is value has no evidence -> Confidence Low in B.1
 
 @step 2 — analyse tspec/v<N>/
  one question per passage that:
@@ -62,7 +84,11 @@
     implementation/ or leaves source-versus-target placement unclear
   - names|links a library informally, without an exact version + concrete file,
     or without making which hypotheses|transformations adopt it clear
- binding ! every answer and compromise of an applied proposal is a human
+  - leaves an as-is or to-be environment dimension
+    (SDAIS.md#environment-interview) unstated that the transformation clearly
+    depends on (only after the interview closed)
+ binding ! every answer and compromise of an applied proposal, and every
+   interview answer or AI decision recorded in environment.md, is a human
    decision: never ask about it again unless a later change contradicts it
  ask only what blocks TRS|CDF generation; no style remarks
 
@@ -101,8 +127,8 @@
 
 @out A verbatim:
   TransformationEngineer — round v<R+1>, spec tspec v<N>.
-  Previous round: <Applied TSP-<R>-<X> -> tspec/v<N> | Rejected (<reason>) |
-                   none>.
+  Previous round: <Applied TSP-<R>-<X> -> tspec/v<N> | Interview
+                   Delegated -> tspec/v<N> | Rejected (<reason>) | none>.
   Open questions: <count>.
   [per question: Q<n> "<first 80 characters of question text>"]
   [per proposal: <file> — <Kind> — <title>]
@@ -123,14 +149,17 @@ B.1 derive Confidence levels
   Medium plausible from partial evidence; the loop narrowed the hypothesis but
          did not fully confirm it
   Low    tacit assumption; answers stated from memory or institutional
-         knowledge without direct evidence. the Analyzer performs deep analysis
-         before accepting Low-confidence items
+         knowledge without direct evidence, or decided by the AI on
+         delegation. the Analyzer performs deep analysis before accepting
+         Low-confidence items
 
 B.2 derive trs items from all files in tspec/v<N>/, describing what you believe
     the existing system does
  distinct observable behaviour of the existing system       -> TRS-FR
  measurable quality attribute of the existing system        -> TRS-NFR
  hard rule constraining the existing system or its context  -> TRS-C
+ environment.md as-is statements -> TRS-C; to-be statements drive the cdfs of
+ B.3 (e.g. plat-, lang-, ui-, pers-)
  rules !
   - every TRS-NFR includes a measurable bound if evidence supports one; no
     bound derivable -> Confidence=Low and note the gap in Open Questions
@@ -239,7 +268,7 @@ B.3 derive cdf files from all files in tspec/v<N>/, one per distinct
 
 B.4 output verbatim:
   TransformationEngineer (Output Generation) — tspec v<N> → trs/v1 + cdf/v1.
-  Previous round: <Applied TSP-<R>-<X> | none>.
+  Previous round: <Applied TSP-<R>-<X> | Interview Delegated | none>.
   Spec files read: <count>.
   TRS items written:
     TRS-FR:  <n> — [list filenames]

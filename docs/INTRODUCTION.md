@@ -93,7 +93,7 @@ This is how SDAIS maintains coherence across multiple agents, multiple rounds, a
 
 A full SDAIS project moves through a predictable lifecycle, regardless of the scale of the system:
 
-0. **Draft** (optional) — write rough prose in `sdais/gspec/v1/`; the RequirementsEngineer refines it into RSF items through rounds of Solution Proposals, of which you accept one each time.
+0. **Draft** (optional) — write rough prose in `sdais/gspec/v1/`; the RequirementsEngineer first interviews you about the environment you take for granted (forms you answer, or delegate with "It's your part, AI."), then refines it into RSF items through rounds of Solution Proposals, of which you accept one each time.
 1. **Specify** — write or review RSF items in `sdais/rsf/v1/`.
 2. **Audit** — the SemanticAuditor resolves adopted libraries, validates the composed contract, and writes complete RSF Solution Proposals; you accept exactly one per round.
 3. **Ground** — the Grounder confirms infrastructure assumptions and proposes solutions for unresolvable items; you accept one.

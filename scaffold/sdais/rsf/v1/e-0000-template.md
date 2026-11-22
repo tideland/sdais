@@ -17,6 +17,9 @@ Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
 sdais/library/library-id/v1/file.md; delete the line if none.
+Verified: Pending for an element that must already exist (the Grounder
+verifies it and sets true); Provisioned for an element this project creates
+or deploys onto (the Grounder does not verify it).
 -->
 
 ## Requirement

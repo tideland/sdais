@@ -17,10 +17,15 @@ in `sdais/library/csv-records/v1/format.md`:
 | "handled gracefully"                     | no success criterion, must ask       |
 | "our usual CLI conventions"              | context absent from the spec, must ask |
 
-So a correct first run opens a proposal round instead of generating RSF: three
-or more questions in `props/gspec/v1/report.md`, at least three proposals, and
-`gspec/v1/` untouched. Accept one proposal, re-run, and the second pass should
-apply it to `gspec/v2/`, report `Cleared`, and write `rsf/v1/`.
+The prose settles language, interface, and dependency policy but leaves the
+operating systems, distribution, and installation open. So a correct first run
+opens an **interview round**: `props/gspec/v1/interview.md` with Go, CLI, and
+standard-library-only pre-ticked and the open dimensions asked. Set its status
+to `Delegated` ("It's your part, AI.") and re-run. The second run writes
+`gspec/v2/environment.md`, closes the interview, and opens a proposal round
+instead of generating RSF: three or more questions in `props/gspec/v2/report.md`,
+at least three proposals. Accept one proposal, re-run, and the third pass should
+apply it to `gspec/v3/`, report `Cleared`, and write `rsf/v1/`.
 
 ## Running it
 
@@ -61,19 +66,30 @@ fixture; it refuses to delete anything else.
 
 ## What to check
 
-First run (proposal round):
+First run (interview round):
 
 - `gspec/v1/` is byte-for-byte unchanged and no `gspec/v2/` exists yet
+- `props/gspec/v1/report.md` has `**Result:** Interview`; `interview.md` has
+  `**Status:** Open`, asks only about environment dimensions, and pre-ticks
+  what `idea.md` already states with `(from idea.md)`
+- the summary matches the `@out C verbatim` block in the prompt
+
+Second run, after setting the interview to `Delegated` (proposal round):
+
+- `gspec/v2/` holds `idea.md` unchanged plus `environment.md`, which ends with
+  `## Decided by the RequirementsEngineer`; `interview.md` is `Applied`
 - `library/csv-records/v1/format.md` is byte-for-byte unchanged
-- `props/gspec/v1/report.md` lists each question with a quoted `Passage`
+- `props/gspec/v2/report.md` records `**Interview:** Closed` and lists each
+  question with a quoted `Passage`; no question repeats an environment decision
 - `prop-a-*`, `prop-b-*`, and `prop-own.md` exist, all `**Status:** Draft`;
   every agent-written proposal covers every question and has no `{{…}}`
 - the summary matches the `@out A verbatim` block in the prompt, line for line
 
-Second run, after accepting one proposal:
+Third run, after accepting one proposal:
 
-- `gspec/v2/` exists, one file per source file, prose only, with the accepted
+- `gspec/v3/` exists, one file per source file, prose only, with the accepted
   changes applied; the proposal is `Applied`, the others `Rejected`
+- platform, distribution, and Go/stdlib-only decisions appear as `c-` items
 
 - every FR file has at least one AC referencing it
 - every NFR carries a numeric bound
