@@ -5,7 +5,7 @@
 @read rsf/** active (latest ver/item, Status=Active); requirement text only —
       ignore any `## Findings` section below the `—` separator
       per item: only its `**Libraries:**` entries + confined local-link closure
-      props/rsf/** + props/env/** (all rounds; proposals, statuses, human
+      proposals/rsf/** + proposals/env/** (all rounds; proposals, statuses, human
       `## Notes`)
 @never modify any file in rsf/v<N>/ for an existing N; never modify a library
 @root ? regular file `implementation/.sdais-root` exists -> managed mode:
@@ -40,10 +40,10 @@
   LIBRARY-UNRESOLVABLE a Libraries entry cannot resolve under @library rules
 
 @step 1 — settle the previous round
- R = highest round dir in sdais/props/rsf/ (none -> R=0, go to step 2)
- ? props/rsf/v<R>/report.md Result=Cleared, or no proposal in v<R> has Status
+ R = highest round dir in sdais/proposals/rsf/ (none -> R=0, go to step 2)
+ ? proposals/rsf/v<R>/report.md Result=Cleared, or no proposal in v<R> has Status
    Draft|Accepted -> nothing to settle, go to step 2
- accepted = proposals in props/rsf/v<R>/ with `**Status:** Accepted`
+ accepted = proposals in proposals/rsf/v<R>/ with `**Status:** Accepted`
  valid ! exactly one accepted, and it contains no `{{placeholder}}`, and every
    change in it names an existing item (or New) and carries complete text
  ? valid -> apply it (step 1a); set its Status to Applied, every other
@@ -74,12 +74,12 @@
 @step 2 — audit
  audit the active RSF (after step 1a, if applied) under @library, @root, @cat
  binding ! every compromise or waiver documented in an applied proposal
-   (props/rsf or props/env) is a human decision: never re-raise it as a finding unless a later change
+   (proposals/rsf or proposals/env) is a human decision: never re-raise it as a finding unless a later change
    created a new contradiction with it
  report real defects only; no style remarks; no new scope
 
 @step 3 — write round v<R+1>
- mkdir props/rsf/v<R+1>/; write `report.md`, verbatim shape:
+ mkdir proposals/rsf/v<R+1>/; write `report.md`, verbatim shape:
 
   # SemanticAuditor Round v<R+1>
 
@@ -193,7 +193,7 @@
   [per proposal: <file> — <Kind> — <title>]
   Next action: <Cleared: proceed to the Grounder if active E- items exist,
     otherwise to the Architect or Generator. |
-    Human — review sdais/props/rsf/v<R+1>/. Set `**Status:** Accepted` in exactly
+    Human — review sdais/proposals/rsf/v<R+1>/. Set `**Status:** Accepted` in exactly
     one proposal (edit it first if needed; complete prop-own.md to use your
     own). Optionally write feedback under ## Notes. Then re-run the
     SemanticAuditor.>

@@ -8,7 +8,7 @@
 
 @detect
  N = highest version dir in sdais/gspec/        # v1,v2,v3 exist -> gspec/v3/
- R = highest round dir in sdais/props/gspec/    # none -> R=0
+ R = highest round dir in sdais/proposals/gspec/    # none -> R=0
  ? no sdais/gspec/ | no version dir holding >=1 file -> output verbatim:
    Error: sdais/gspec/v1/ must exist and contain at least one spec file.
    Create sdais/gspec/v1/ and place your requirement descriptions there.
@@ -24,10 +24,10 @@
  entries become questions of the next round
 
 @step 1 — settle the previous round
- ? props/gspec/v<R>/ holds interview.md -> settle it per step 1b instead
- ? R=0, or props/gspec/v<R>/report.md Result=Cleared, or no proposal in v<R>
+ ? proposals/gspec/v<R>/ holds interview.md -> settle it per step 1b instead
+ ? R=0, or proposals/gspec/v<R>/report.md Result=Cleared, or no proposal in v<R>
    has Status Draft|Accepted -> go to step 1i
- accepted = proposals in props/gspec/v<R>/ with `**Status:** Accepted`
+ accepted = proposals in proposals/gspec/v<R>/ with `**Status:** Accepted`
  valid ! exactly one accepted; no `{{placeholder}}` left; every Replace
    passage occurs verbatim in gspec/v<N>/<file>
  ? valid -> apply (1a); set it Applied, every other proposal in v<R> Rejected
@@ -48,7 +48,7 @@
  ! preserve every explicit pinned library reference and its adoption scope
  ! never modify any file in gspec/v<N>/. N := N+1
 
-@step 1b — settle an interview round (props/gspec/v<R>/interview.md)
+@step 1b — settle an interview round (proposals/gspec/v<R>/interview.md)
  per SDAIS.md#environment-interview; Status:
   Open      -> nothing to apply; @out D, stop (the round is not rejected)
   Applied   -> already settled; go to step 1i
@@ -74,14 +74,14 @@
  ! never modify any file in gspec/v<N>/. N := N+1
 
 @step 1i — environment interview
- closed ? any earlier round in props/gspec/ has an interview.md with Status
+ closed ? any earlier round in proposals/gspec/ has an interview.md with Status
    Delegated, or a report.md with `- **Interview:** Closed` -> go to step 2
  gaps = dimensions of SDAIS.md#environment-interview that apply to this kind
    of system and that gspec/v<N>/ (incl. environment.md) does not settle;
    questions answered unclearly in the previous interview count once more
  ? no gaps -> the interview closes; record `- **Interview:** Closed` in the
    report.md written later in this run; go to step 2
- ? gaps -> write props/gspec/v<R+1>/ (R := round settled in step 1):
+ ? gaps -> write proposals/gspec/v<R+1>/ (R := round settled in step 1):
   `report.md`, verbatim shape:
 
    # RequirementsEngineer Round v<R+1>
@@ -127,7 +127,7 @@
    decision: never ask about it again unless a later change contradicts it
  ask only what blocks deterministic RSF generation; no style remarks
 
-@step 3 — open questions -> write props/gspec/v<R+1>/
+@step 3 — open questions -> write proposals/gspec/v<R+1>/
  `report.md`, verbatim shape:
 
   # RequirementsEngineer Round v<R+1>
@@ -279,7 +279,7 @@ Related: [AC-NNNN]
   Open questions: <count>.
   [per question: Q<n> "<first 80 characters of question text>"]
   [per proposal: <file> — <Kind> — <title>]
-  Next action: Human — review sdais/props/gspec/v<R+1>/. Set
+  Next action: Human — review sdais/proposals/gspec/v<R+1>/. Set
     `**Status:** Accepted` in exactly one proposal (edit it first if needed;
     complete prop-own.md to use your own answers). Optionally write feedback
     under ## Notes. Then re-run the RequirementsEngineer.
@@ -291,7 +291,7 @@ Related: [AC-NNNN]
                    gspec/v<N> | Rejected (<reason>) | none>.
   Open dimensions: <count> — <comma-separated dimension names>.
   Questions: <count>.
-  Next action: Human — fill in sdais/props/gspec/v<R+1>/interview.md (tick
+  Next action: Human — fill in sdais/proposals/gspec/v<R+1>/interview.md (tick
     boxes, write Details). Then set `**Status:** Answered` to be asked about
     what is still open, or `**Status:** Delegated` ("It's your part, AI.") to
     let the RequirementsEngineer decide the rest and continue. Then re-run
@@ -300,7 +300,7 @@ Related: [AC-NNNN]
 
 @out D verbatim:
   RequirementsEngineer — interview round v<R> is still Open.
-  Next action: Human — fill in sdais/props/gspec/v<R>/interview.md and set
+  Next action: Human — fill in sdais/proposals/gspec/v<R>/interview.md and set
     `**Status:** Answered` or `**Status:** Delegated` ("It's your part,
     AI."). Then re-run the RequirementsEngineer.
  then stop. no next-steps.

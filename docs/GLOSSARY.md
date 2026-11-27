@@ -19,11 +19,11 @@
 | Acronym | Full Name | Location | Purpose |
 |---|---|---|---|
 | **RSF** | Requirements Specification File | `sdais/rsf/v<N>/` | Normative requirements defining what the system must do or be. |
-| **GSP / TSP / RSP / ESP** | Solution Proposal for gspec, tspec, RSF, or environment | `sdais/props/<gspec\|tspec\|rsf\|env>/v<R>/` | One complete, homogeneous resolution of all questions or findings of a round — written by the RequirementsEngineer, TransformationEngineer, SemanticAuditor, or Grounder — with answers or changes, impact, and compromises. Kinds: Recommended, Alternative, Own. Status: `Draft`, `Accepted`, `Applied`, `Rejected`. The human accepts exactly one per round; the next run applies it. |
-| **Environment interview** | Interview round of the RequirementsEngineer or TransformationEngineer | `sdais/props/<gspec\|tspec>/v<R>/interview.md` | Form with checkboxes and text fields about environment dimensions the prose leaves open (operating systems, user interface, existing systems, dependencies, deployment, …). Status: `Open`, `Answered` (ask more), `Delegated` ("It's your part, AI.": the agent decides the rest and continues), `Applied`. No proposals. |
+| **GSP / TSP / RSP / ESP** | Solution Proposal for gspec, tspec, RSF, or environment | `sdais/proposals/<gspec\|tspec\|rsf\|env>/v<R>/` | One complete, homogeneous resolution of all questions or findings of a round — written by the RequirementsEngineer, TransformationEngineer, SemanticAuditor, or Grounder — with answers or changes, impact, and compromises. Kinds: Recommended, Alternative, Own. Status: `Draft`, `Accepted`, `Applied`, `Rejected`. The human accepts exactly one per round; the next run applies it. |
+| **Environment interview** | Interview round of the RequirementsEngineer or TransformationEngineer | `sdais/proposals/<gspec\|tspec>/v<R>/interview.md` | Form with checkboxes and text fields about environment dimensions the prose leaves open (operating systems, user interface, existing systems, dependencies, deployment, …). Status: `Open`, `Answered` (ask more), `Delegated` ("It's your part, AI.": the agent decides the rest and continues), `Applied`. No proposals. |
 | **environment.md** | Environment prose | `sdais/<gspec\|tspec>/v<N>/environment.md` | Spec file written from interview answers, one section per dimension (as-is/to-be for tspec), ending with the values the agent decided on delegation. Binding like accepted answers. |
-| **IMP** | Implementation Solution Proposal | `sdais/props/impl/v<R>/` | One complete, homogeneous resolution of all findings of a Reviewer round, as changes to code and tests (`Fix`, `Rewrite`, `Add`, `Remove`, `Move`, `Test`, `Escalate`) with impact and compromises. Kinds: Recommended, two Alternatives, Own. The human accepts exactly one; the Refiner applies it; the next Reviewer round verifies. |
-| **RAR** | *(deprecated)* Requirements Audit Report | — | Previously used for separate finding files; SemanticAuditor and Grounder findings now live in `report.md` of their rounds under `sdais/props/`, Analyzer findings in `## Findings` sections within RSF item files. |
+| **IMP** | Implementation Solution Proposal | `sdais/proposals/impl/v<R>/` | One complete, homogeneous resolution of all findings of a Reviewer round, as changes to code and tests (`Fix`, `Rewrite`, `Add`, `Remove`, `Move`, `Test`, `Escalate`) with impact and compromises. Kinds: Recommended, two Alternatives, Own. The human accepts exactly one; the Refiner applies it; the next Reviewer round verifies. |
+| **RAR** | *(deprecated)* Requirements Audit Report | — | Previously used for separate finding files; SemanticAuditor and Grounder findings now live in `report.md` of their rounds under `sdais/proposals/`, Analyzer findings in `## Findings` sections within RSF item files. |
 | **TRS** | Transformation Specification | `sdais/trs/v<N>/` | Hypotheses about the behaviour and structure of an existing codebase (SDAIS-T only). |
 | **CDF** | Change Definition File | `sdais/cdf/v<N>/` | Specifies a single transformation dimension to apply to an existing codebase (SDAIS-T only). |
 | **ADF** | Architecture Definition Files | `sdais/adf/v<N>/` | UTF-8 Markdown set containing context and goals, internal architecture, external architecture, requirement trace, glossary, and ADRs produced by the Architect. |
@@ -81,7 +81,7 @@ Items are Markdown files named `<prefix>-NNNN-<description>.md`. Sequence number
 
 ## RAR Finding Types
 
-SemanticAuditor and Grounder findings are listed per round in `report.md` under `sdais/props/rsf/` and `sdais/props/env/`; Analyzer findings are appended to RSF item files.
+SemanticAuditor and Grounder findings are listed per round in `report.md` under `sdais/proposals/rsf/` and `sdais/proposals/env/`; Analyzer findings are appended to RSF item files.
 
 | Category | Meaning |
 |---|---|
@@ -98,7 +98,7 @@ SemanticAuditor and Grounder findings are listed per round in `report.md` under 
 
 ## Review Finding Types
 
-Reviewer findings are listed per round in `report.md` under `sdais/props/impl/`.
+Reviewer findings are listed per round in `report.md` under `sdais/proposals/impl/`.
 
 | Category | Meaning |
 |---|---|

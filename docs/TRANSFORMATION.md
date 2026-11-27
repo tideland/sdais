@@ -30,7 +30,7 @@ flowchart TD
     BI -- Yes --> BJ[TransformationEngineer\ninterview round\nas-is + to-be form]
     BJ --> BK[Fill in the form\nAnswered or Delegated\nre-run writes environment.md]
     BK --> BI
-    BI -- No / Delegated --> B4[TransformationEngineer\nround sdais/props/tspec/vR/]
+    BI -- No / Delegated --> B4[TransformationEngineer\nround sdais/proposals/tspec/vR/]
     B4 --> B5{Open questions?}
     B5 -- Yes --> B6[Accept exactly one\ntspec Solution Proposal\nre-run applies it]
     B6 --> B4
@@ -40,17 +40,17 @@ flowchart TD
     B2 -- No: author directly --> C
     LIB[(Adopted pinned files\nsdais/library/id/vN)] --> C
     C[Step 1\nAuthor / review TRS items\nTRS-FR · TRS-NFR · TRS-C] --> D[Step 2\nAnalyzer\nannotate + derive RSF]
-    D --> E[Step 3\nSemantic Audit Loop\nrounds in sdais/props/rsf/vR/]
+    D --> E[Step 3\nSemantic Audit Loop\nrounds in sdais/proposals/rsf/vR/]
     E --> F{Cleared?}
     F -- No --> G[Accept exactly one\nRSF Solution Proposal]
     G --> E
-    F -- Yes --> H[Step 4\nGrounder\nif E- items exist\nrounds in sdais/props/env/vR/]
+    F -- Yes --> H[Step 4\nGrounder\nif E- items exist\nrounds in sdais/proposals/env/vR/]
     H --> I[Step 5\nActivate CDF files\nlang · ui · pers · mod · plat · api · obs · i18n]
     I --> J[Step 6\nTransformation agent\nwrite implementation/ target]
     J --> K{Uncovered\nRSF items?}
     K -- Yes --> L[Step 7\nGenerator\nfill implementation/ gaps]
     L --> M
-    K -- No --> M[Step 8\nReviewer\nround sdais/props/impl/vR/]
+    K -- No --> M[Step 8\nReviewer\nround sdais/proposals/impl/vR/]
     M --> N{Findings?}
     N -- Yes --> N2[Accept exactly one\nimplementation Solution Proposal]
     N2 --> O[Step 9\nRefiner\napplies it]
@@ -113,7 +113,7 @@ Use Step 0 when the existing system is complex, poorly documented, or when the d
 ### How it works
 
 1. Create `sdais/tspec/v1/` and write one or more files describing: (a) what you believe the existing system does, and (b) what transformations you want applied. No filename convention or format constraint applies.
-2. Run the **TransformationEngineer**. Each run is one round in `sdais/props/tspec/v<R>/`. The first rounds are **interview rounds** about the environment, each dimension asked as **as-is** (the existing system) and **to-be** (the target). The agent pre-ticks as-is values found in build files, manifests, and configuration, citing the path. Fill in `interview.md` and set `**Status:**` to `Answered` (asks about what is still open) or `Delegated` ("It's your part, AI."; the agent decides the rest and moves on). Answers go to `sdais/tspec/v<N+1>/environment.md`. After the interview, each clarification round's `report.md` lists every question that blocks TRS and CDF generation, each with the quoted passage it concerns, and at least three **tspec Solution Proposals (TSP)** answer all questions at once — `prop-a-*` **Recommended**, `prop-b-*` (optionally `prop-c-*`) **Alternative**, and `prop-own.md` for **your own** answers. Each proposal states its strategy, one answer per question with its evidence, the exact prose changes, the impact, and its compromises. Your tspec files stay pure prose.
+2. Run the **TransformationEngineer**. Each run is one round in `sdais/proposals/tspec/v<R>/`. The first rounds are **interview rounds** about the environment, each dimension asked as **as-is** (the existing system) and **to-be** (the target). The agent pre-ticks as-is values found in build files, manifests, and configuration, citing the path. Fill in `interview.md` and set `**Status:**` to `Answered` (asks about what is still open) or `Delegated` ("It's your part, AI."; the agent decides the rest and moves on). Answers go to `sdais/tspec/v<N+1>/environment.md`. After the interview, each clarification round's `report.md` lists every question that blocks TRS and CDF generation, each with the quoted passage it concerns, and at least three **tspec Solution Proposals (TSP)** answer all questions at once — `prop-a-*` **Recommended**, `prop-b-*` (optionally `prop-c-*`) **Alternative**, and `prop-own.md` for **your own** answers. Each proposal states its strategy, one answer per question with its evidence, the exact prose changes, the impact, and its compromises. Your tspec files stay pure prose.
 3. Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`.
 4. Re-run the TransformationEngineer. It applies the accepted proposal to a new snapshot `sdais/tspec/v<N+1>/` and analyses again. Accepting none or more than one yields new alternatives. Repeat until a round reports `Result: Cleared`.
 5. In the run that reports `Cleared`, the agent generates its output: it writes TRS item files to `sdais/trs/v1/` (each carrying `**Confidence:**` and `**Source:**` fields) and CDF files to `sdais/cdf/v1/` (each carrying `**Status:** Draft`). When prose explicitly adopts a pinned library, the smallest applicable reference set is preserved in `**Libraries:**` immediately after `Source`.
@@ -213,7 +213,7 @@ The `(ANN-ID)` values assigned here are permanent. They will be preserved throug
 
 **Prompt:** `sdais/prompts/semantic-auditor.md` | **Recommended model:** High-reasoning (e.g. Claude Opus)
 
-Run the standard semantic audit on the RSF items derived by the Analyzer. Follow the same procedure as [GREENFIELD.md](GREENFIELD.md) Step 2 exactly — each round writes its findings and RSF Solution Proposals to `sdais/props/rsf/v<R>/`, and you accept exactly one proposal per round. Resolve all standard findings (`AMBIGUOUS`, `INCOMPLETE`, `CONTRADICTORY`, `INFEASIBLE`, `UNTESTABLE`, `UNQUANTIFIED`, `LIBRARY-UNRESOLVABLE`) before continuing.
+Run the standard semantic audit on the RSF items derived by the Analyzer. Follow the same procedure as [GREENFIELD.md](GREENFIELD.md) Step 2 exactly — each round writes its findings and RSF Solution Proposals to `sdais/proposals/rsf/v<R>/`, and you accept exactly one proposal per round. Resolve all standard findings (`AMBIGUOUS`, `INCOMPLETE`, `CONTRADICTORY`, `INFEASIBLE`, `UNTESTABLE`, `UNQUANTIFIED`, `LIBRARY-UNRESOLVABLE`) before continuing.
 
 Additionally resolve any transformation-specific findings:
 
@@ -228,7 +228,7 @@ These findings require human judgement. The Analyzer surfaces them; you resolve 
 
 **Prompt:** `sdais/prompts/grounder.md` | **Recommended model:** High-reasoning (e.g. Claude Opus or Sonnet)
 
-Run the Grounder as described in [GREENFIELD.md](GREENFIELD.md) Step 3: each round writes its findings and environment Solution Proposals to `sdais/props/env/v<R>/`, and you accept exactly one proposal per round. This step is especially important in transformation scenarios: `E-` items typically describe infrastructure that already exists and must be confirmed accurately before any transformation touches it.
+Run the Grounder as described in [GREENFIELD.md](GREENFIELD.md) Step 3: each round writes its findings and environment Solution Proposals to `sdais/proposals/env/v<R>/`, and you accept exactly one proposal per round. This step is especially important in transformation scenarios: `E-` items typically describe infrastructure that already exists and must be confirmed accurately before any transformation touches it.
 
 ---
 
@@ -350,7 +350,7 @@ Transformation agent.
 
 From this point, follow the greenfield workflow:
 
-- **Step 8 (Review):** The Reviewer builds and tests only the managed target, checks its `[ANN]` blocks against active RSF and every adopted pinned file, checks test coverage, and audits security. Findings — including library or root-placement failures and ACs that the transformed tests do not cover — go to a round in `sdais/props/impl/v<R>/` with implementation Solution Proposals; `(ORIGIN)` remains specification IDs.
+- **Step 8 (Review):** The Reviewer builds and tests only the managed target, checks its `[ANN]` blocks against active RSF and every adopted pinned file, checks test coverage, and audits security. Findings — including library or root-placement failures and ACs that the transformed tests do not cover — go to a round in `sdais/proposals/impl/v<R>/` with implementation Solution Proposals; `(ORIGIN)` remains specification IDs.
 - **Step 9 (Refine):** Accept exactly one proposal and run the Refiner; it applies the proposal to code and tests using the same pinned files. RSF and library content never change; findings that need such a change are escalated.
 - **Step 10 (Approval Gate):** Approve, amend RSF and re-audit, or reject and re-run the Transformation agent.
 

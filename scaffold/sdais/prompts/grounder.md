@@ -6,14 +6,14 @@
       ignore any `## Findings` section below the `—` separator
       ? an E-item adopts Libraries -> read only the referenced contract needed
         to understand the infrastructure term; do not validate it
-      props/env/** + props/rsf/** (all rounds; proposals, statuses, `## Notes`)
+      proposals/env/** + proposals/rsf/** (all rounds; proposals, statuses, `## Notes`)
 @flow per run: 1 settle previous round -> 2 verify -> 3 write round
 
 @step 1 — settle the previous round
- R = highest round dir in sdais/props/env/ (none -> R=0, go to step 2)
- ? props/env/v<R>/report.md Result=Cleared, or no proposal in v<R> has
+ R = highest round dir in sdais/proposals/env/ (none -> R=0, go to step 2)
+ ? proposals/env/v<R>/report.md Result=Cleared, or no proposal in v<R> has
    Status Draft|Accepted -> go to step 2
- accepted = proposals in props/env/v<R>/ with `**Status:** Accepted`
+ accepted = proposals in proposals/env/v<R>/ with `**Status:** Accepted`
  valid ! exactly one accepted, no `{{placeholder}}`, every change names an
    existing item (or New) and carries complete text
  ? valid -> apply (1a); set it Applied, every other proposal in v<R> Rejected
@@ -55,7 +55,7 @@
            observed (e.g. a differently named db, an unset variable with a
            similar one set) — proposals build on it
 
-@step 3 — write props/env/v<R+1>/
+@step 3 — write proposals/env/v<R+1>/
  `report.md`, verbatim shape:
 
   # Grounder Round v<R+1>
@@ -129,7 +129,7 @@
     (optional) or Generator. |
     Applied proposal changed non-E items: re-run the SemanticAuditor on
     rsf v<M>, then the Grounder. |
-    Human — review sdais/props/env/v<R+1>/. Set `**Status:** Accepted` in
+    Human — review sdais/proposals/env/v<R+1>/. Set `**Status:** Accepted` in
     exactly one proposal (edit it first if needed; complete prop-own.md to use
     your own). Optionally write feedback under ## Notes. Then re-run the
     Grounder.>

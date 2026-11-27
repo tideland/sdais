@@ -188,14 +188,14 @@ You write specifications. AI writes code. The loop looks like this:
 
 **Phase 0 — Draft (optional)**
 
-If you find it easier to start with free-form prose, write your ideas into `sdais/gspec/v1/` (any filename, any format) and run the **RequirementsEngineer**. Each run writes its open questions and at least three **Solution Proposals** answering all of them — one recommended, one alternative, and one for your own answers — to `sdais/props/gspec/v<R>/`; you accept exactly one and re-run, and the agent applies it to a new prose snapshot. The loop repeats until the spec is clean, then the agent generates `sdais/rsf/v1/` for you with a `**Source:**` traceability field and the smallest applicable `**Libraries:**` set on every adopting item. Skip this phase if you prefer to author RSF items directly.
+If you find it easier to start with free-form prose, write your ideas into `sdais/gspec/v1/` (any filename, any format) and run the **RequirementsEngineer**. Each run writes its open questions and at least three **Solution Proposals** answering all of them — one recommended, one alternative, and one for your own answers — to `sdais/proposals/gspec/v<R>/`; you accept exactly one and re-run, and the agent applies it to a new prose snapshot. The loop repeats until the spec is clean, then the agent generates `sdais/rsf/v1/` for you with a `**Source:**` traceability field and the smallest applicable `**Libraries:**` set on every adopting item. Skip this phase if you prefer to author RSF items directly.
 
 **Phase 1 — Specify**
 
 1. Author or review requirement files (FR, NFR, C, E, AC) in `sdais/rsf/v1/` using the installed templates.
-2. Run the **SemanticAuditor** — it reads your requirements, records findings for anything ambiguous, incomplete, or contradictory in `sdais/props/rsf/v<R>/report.md`, and writes at least three **RSF Solution Proposals**: one recommended, one alternative, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises (weakened bounds, dropped requirements).
+2. Run the **SemanticAuditor** — it reads your requirements, records findings for anything ambiguous, incomplete, or contradictory in `sdais/proposals/rsf/v<R>/report.md`, and writes at least three **RSF Solution Proposals**: one recommended, one alternative, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises (weakened bounds, dropped requirements).
 3. Accept exactly one proposal (`**Status:** Accepted`) and re-run the SemanticAuditor; it applies the proposal as a new RSF version and audits again. Accepting none or several yields new alternatives.
-4. If you have environment items (`E-`), run the **Grounder** to verify they exist in your infrastructure. Unconfirmed elements get the same treatment: a round in `sdais/props/env/v<R>/` with Solution Proposals (fix, drop, or provision the element), of which you accept one.
+4. If you have environment items (`E-`), run the **Grounder** to verify they exist in your infrastructure. Unconfirmed elements get the same treatment: a round in `sdais/proposals/env/v<R>/` with Solution Proposals (fix, drop, or provision the element), of which you accept one.
 5. Optionally run the **Architect** to produce the architecture document set and ADRs before any code is written.
 
 Repeat phases 1–5 until all findings are resolved. That cleared RSF is your contract with the AI.
@@ -203,7 +203,7 @@ Repeat phases 1–5 until all findings are resolved. That cleared RSF is your co
 **Phase 2 — Synthesise**
 
 6. Run the **Generator** — it reads the cleared RSF and synthesises a complete, annotated implementation and its test suite under `implementation/`.
-7. Run the **Reviewer** — it builds the code, runs all tests, checks every annotated unit against the RSF, checks test coverage, and performs the security audit. Findings go to `sdais/props/impl/v<R>/report.md` together with at least four **implementation Solution Proposals**: one recommended, two alternatives, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises.
+7. Run the **Reviewer** — it builds the code, runs all tests, checks every annotated unit against the RSF, checks test coverage, and performs the security audit. Findings go to `sdais/proposals/impl/v<R>/report.md` together with at least four **implementation Solution Proposals**: one recommended, two alternatives, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises.
 8. Accept exactly one proposal (`**Status:** Accepted`) and run the **Refiner** — it applies the proposal to code and tests.
 9. Return to step 7. Repeat until the Reviewer reports `Cleared`. Findings that need a requirement change are escalated back to the RSF.
 
@@ -219,7 +219,7 @@ You have an existing codebase. You want to migrate it, modularise it, or bring i
 
 **Phase 0 — Draft (optional)**
 
-If you find it easier to start with free-form prose, write your ideas about the existing system and desired changes into `sdais/tspec/v1/` and run the **TransformationEngineer**. It works in the same proposal rounds, written to `sdais/props/tspec/v<R>/`. The loop repeats until the spec is clean, then the agent generates TRS items in `sdais/trs/v1/` and draft CDF files in `sdais/cdf/v1/`. Skip this phase if you prefer to author TRS items and CDF files directly.
+If you find it easier to start with free-form prose, write your ideas about the existing system and desired changes into `sdais/tspec/v1/` and run the **TransformationEngineer**. It works in the same proposal rounds, written to `sdais/proposals/tspec/v<R>/`. The loop repeats until the spec is clean, then the agent generates TRS items in `sdais/trs/v1/` and draft CDF files in `sdais/cdf/v1/`. Skip this phase if you prefer to author TRS items and CDF files directly.
 
 1. Write hypothesis files (TRS) capturing what you believe the system does.
 2. Run the **Analyzer** — it reads the codebase, adds annotation blocks to every unit, derives formal RSF items from observed behaviour, and opens findings for anything unclear.

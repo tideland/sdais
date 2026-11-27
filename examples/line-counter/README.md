@@ -19,11 +19,11 @@ in `sdais/library/csv-records/v1/format.md`:
 
 The prose settles language, interface, and dependency policy but leaves the
 operating systems, distribution, and installation open. So a correct first run
-opens an **interview round**: `props/gspec/v1/interview.md` with Go, CLI, and
+opens an **interview round**: `proposals/gspec/v1/interview.md` with Go, CLI, and
 standard-library-only pre-ticked and the open dimensions asked. Set its status
 to `Delegated` ("It's your part, AI.") and re-run. The second run writes
 `gspec/v2/environment.md`, closes the interview, and opens a proposal round
-instead of generating RSF: three or more questions in `props/gspec/v2/report.md`,
+instead of generating RSF: three or more questions in `proposals/gspec/v2/report.md`,
 at least three proposals. Accept one proposal, re-run, and the third pass should
 apply it to `gspec/v3/`, report `Cleared`, and write `rsf/v1/`.
 
@@ -69,7 +69,7 @@ fixture; it refuses to delete anything else.
 First run (interview round):
 
 - `gspec/v1/` is byte-for-byte unchanged and no `gspec/v2/` exists yet
-- `props/gspec/v1/report.md` has `**Result:** Interview`; `interview.md` has
+- `proposals/gspec/v1/report.md` has `**Result:** Interview`; `interview.md` has
   `**Status:** Open`, asks only about environment dimensions, and pre-ticks
   what `idea.md` already states with `(from idea.md)`
 - the summary matches the `@out C verbatim` block in the prompt
@@ -79,7 +79,7 @@ Second run, after setting the interview to `Delegated` (proposal round):
 - `gspec/v2/` holds `idea.md` unchanged plus `environment.md`, which ends with
   `## Decided by the RequirementsEngineer`; `interview.md` is `Applied`
 - `library/csv-records/v1/format.md` is byte-for-byte unchanged
-- `props/gspec/v2/report.md` records `**Interview:** Closed` and lists each
+- `proposals/gspec/v2/report.md` records `**Interview:** Closed` and lists each
   question with a quoted `Passage`; no question repeats an environment decision
 - `prop-a-*`, `prop-b-*`, and `prop-own.md` exist, all `**Status:** Draft`;
   every agent-written proposal covers every question and has no `{{…}}`
@@ -115,9 +115,9 @@ SemanticAuditor:
 Grounder, with `SDAIS_DEMO_INPUT` exported as above:
 
 - the `e-` item flips to `**Verified:** true` and `**Last modified:**` moves to
-  today, and `props/env/v1/report.md` reports `Cleared`; unset the variable and
+  today, and `proposals/env/v1/report.md` reports `Cleared`; unset the variable and
   re-run and it should instead report an `ENV-UNRESOLVABLE` finding with
-  proposals in `props/env/v2/` and leave the item at `Pending`
+  proposals in `proposals/env/v2/` and leave the item at `Pending`
 
 ## Notation regression check
 

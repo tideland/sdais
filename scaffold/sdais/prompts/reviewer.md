@@ -9,19 +9,19 @@
       `**Libraries:**`
       adf/v<N>/** ? all core docs Status=Approved + all ADRs Status=Accepted
       -> ~structural ctx
-      props/impl/** (all rounds; proposals, statuses, human `## Notes`)
+      proposals/impl/** (all rounds; proposals, statuses, human `## Notes`)
       AGENTS.md Custom Agents Extension: every custom agent whose Triggers
       name the review round is a review extension; read its prompt
 @auth human-authored rsf decides adoption + scope; rsf + adopted library are
       complementary > approved adf > impl + tests
 @needs shell execution to build and run tests; unavailable -> Result=Blocked
 @never modify product code|tests / modify rsf|library|adf|SDAIS docs /
-       write prose outside [ANN] blocks and props/impl/ / ask next steps /
+       write prose outside [ANN] blocks and proposals/impl/ / ask next steps /
        inspect unrelated source outside implementation/ in managed mode
 
 @step 1 — settle the previous round
- R = highest round dir in sdais/props/impl/ (none -> R=0, go to step 2)
- ? props/impl/v<R>/report.md Result=Cleared|Applied|Blocked -> go to step 2
+ R = highest round dir in sdais/proposals/impl/ (none -> R=0, go to step 2)
+ ? proposals/impl/v<R>/report.md Result=Cleared|Applied|Blocked -> go to step 2
  Result=Findings:
   accepted = proposals in v<R> with `**Status:** Accepted`
   ? exactly one accepted and it contains no `{{placeholder}}` -> await:
@@ -90,7 +90,7 @@
   <extension category> as defined by a review extension
 
 @step 3 — write round v<R+1>
- mkdir props/impl/v<R+1>/; write `report.md`, verbatim shape:
+ mkdir proposals/impl/v<R+1>/; write `report.md`, verbatim shape:
 
   # Reviewer Round v<R+1>
 
@@ -231,7 +231,7 @@
     open escalation. |
     Blocked: run the Reviewer with a tool that can execute the build and
     tests, or fix the toolchain|infrastructure. |
-    Human — review sdais/props/impl/v<R+1>/. Set `**Status:** Accepted` in
+    Human — review sdais/proposals/impl/v<R+1>/. Set `**Status:** Accepted` in
     exactly one proposal (edit it first if needed; complete prop-own.md to use
     your own). Optionally write feedback under ## Notes. Then run the Refiner.
     To get new alternatives instead, accept none and re-run the Reviewer.>

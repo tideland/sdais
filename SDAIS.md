@@ -133,7 +133,7 @@ workspace under `implementation/`.
     │   │   └── ac-0001-<short-description>.md
     │   └── v2/
     │       └── ...            ← only items new or amended in v2
-    ├── props/                  ← Solution Proposals; one dir per round and agent
+    ├── proposals/              ← Solution Proposals; one dir per round and agent
     │   ├── gspec/v<R>/           ← RequirementsEngineer rounds (interview or GSP)
     │   ├── tspec/v<R>/           ← TransformationEngineer rounds (interview or TSP)
     │   ├── rsf/v<R>/             ← SemanticAuditor rounds (RSP)
@@ -176,15 +176,15 @@ workspace under `implementation/`.
 
 **Version directory semantics:**
 
-- Each `gspec/v<N>/` directory is an immutable, complete prose snapshot. The human writes `gspec/v1/`; the RequirementsEngineer writes `gspec/v<N+1>/` only when it applies the proposal the human accepted in `props/gspec/` or the answers of an interview round. Interview answers go into `environment.md` (see [Environment Interview](#environment-interview)). Spec files contain prose only. The highest version whose round reports `Cleared` is the clean spec used for RSF generation.
-- Each `tspec/v<N>/` directory follows the same rules for the TransformationEngineer, with its rounds in `props/tspec/`; the highest clean version is used for TRS and CDF generation.
+- Each `gspec/v<N>/` directory is an immutable, complete prose snapshot. The human writes `gspec/v1/`; the RequirementsEngineer writes `gspec/v<N+1>/` only when it applies the proposal the human accepted in `proposals/gspec/` or the answers of an interview round. Interview answers go into `environment.md` (see [Environment Interview](#environment-interview)). Spec files contain prose only. The highest version whose round reports `Cleared` is the clean spec used for RSF generation.
+- Each `tspec/v<N>/` directory follows the same rules for the TransformationEngineer, with its rounds in `proposals/tspec/`; the highest clean version is used for TRS and CDF generation.
 - Each `rsf/v<N>/` directory contains all RSF items that are new or amended in version N. Items unchanged since their introduction remain in their original version directory and are still authoritative. A new RSF version is written by the human, by the RequirementsEngineer, or by the SemanticAuditor or Grounder when it applies an accepted Solution Proposal. Analyzer findings are appended as `## Findings` sections within the staged copies in `rsf/v<N+1>/`.
-- Each `props/<domain>/v<R>/` directory is one round of the agent owning that domain: `report.md` with all questions or findings of the round and, when there are any, at least three Solution Proposals with status Draft. An interview round in `props/gspec/` or `props/tspec/` holds `report.md` and `interview.md` and no proposals. Rounds are immutable history except for the status changes defined in Solution Proposals.
+- Each `proposals/<domain>/v<R>/` directory is one round of the agent owning that domain: `report.md` with all questions or findings of the round and, when there are any, at least three Solution Proposals with status Draft. An interview round in `proposals/gspec/` or `proposals/tspec/` holds `report.md` and `interview.md` and no proposals. Rounds are immutable history except for the status changes defined in Solution Proposals.
 - Each `trs/v<N>/` directory contains TRS items introduced or amended in version N. Version semantics match those of `rsf/`.
 - Each `cdf/v<N>/` directory contains CDF files for that transformation pass. CDFs are not versioned like RSF items; a new version directory is used when a new transformation pass is initiated.
-- Each `props/adf/v<R>/` directory is one Architect round: `report.md` with the architectural context and Result (`Proposed` when proposals are written; `Applied` after the accepted proposal has been applied), plus ADP proposal files following the same conventions as other agent proposals.
-- Each `props/impl/v<R>/` directory is one Reviewer round: `report.md` with the build and test results, all findings, open escalations, and Result (`Cleared`, `Findings`, `Blocked`, or `Applied` after the Refiner applied the accepted proposal), plus IMP proposals. See Implementation Review Loop.
-- Each `adf/v<R>/` directory is the applied ADF set for round R: five core documents (all Status=Approved) and ADRs (all Status=Accepted) under `decisions/`. R matches the `props/adf/v<R>/` round whose accepted proposal was applied; previous rounds are preserved as history. The five core filenames carry `adf-01-` through `adf-05-` prefixes so lexical order matches reading order. The directory is absent if the Architect step was skipped. Every file is UTF-8 Markdown.
+- Each `proposals/adf/v<R>/` directory is one Architect round: `report.md` with the architectural context and Result (`Proposed` when proposals are written; `Applied` after the accepted proposal has been applied), plus ADP proposal files following the same conventions as other agent proposals.
+- Each `proposals/impl/v<R>/` directory is one Reviewer round: `report.md` with the build and test results, all findings, open escalations, and Result (`Cleared`, `Findings`, `Blocked`, or `Applied` after the Refiner applied the accepted proposal), plus IMP proposals. See Implementation Review Loop.
+- Each `adf/v<R>/` directory is the applied ADF set for round R: five core documents (all Status=Approved) and ADRs (all Status=Accepted) under `decisions/`. R matches the `proposals/adf/v<R>/` round whose accepted proposal was applied; previous rounds are preserved as history. The five core filenames carry `adf-01-` through `adf-05-` prefixes so lexical order matches reading order. The directory is absent if the Architect step was skipped. Every file is UTF-8 Markdown.
 - Each `library/<library-id>/v<N>/` directory is a published version of a project-owned reference library. Published version directories are immutable; amendments create `v<N+1>/`. The entire `library/` directory may be absent or empty when no requirement uses it.
 - The distribution is `sdais-vX.Y.Z.tgz`. It contains `SDAIS.md`, `README.md`, `CHANGELOG.md`, `LICENSE`, `install.sh`, `update.sh`, `sdais.sh`, `docs/`, and `scaffold/`, and expands directly into the current directory. Create a project root, copy or download the archive into it, run `tar xzf sdais-vX.Y.Z.tgz`, then run `./install.sh <project-name>` once to scaffold the project. To upgrade, unpack the new archive in the existing project root and run `./update.sh --from <old-version>`. Run `./sdais.sh <tool> <model> <role>` to launch any agent.
 - The `prompts/` directory is installed by `install` and refreshed by `update`.
@@ -258,10 +258,10 @@ Earlier versions of SDAIS embedded the authoring date in filenames (e.g. `rsf-my
 ```mermaid
 flowchart TD
     P["Human: loose prose<br/>sdais/gspec/v1/<br/>any filenames, any format"] --> EI{"Environment<br/>dimensions open?"}
-    EI -- yes --> IV["AI: RequirementsEngineer<br/>interview round sdais/props/gspec/vR/<br/>interview.md form"]
+    EI -- yes --> IV["AI: RequirementsEngineer<br/>interview round sdais/proposals/gspec/vR/<br/>interview.md form"]
     IV --> IH["Human fills in the form<br/>Status: Answered (ask more)<br/>or Delegated (It's your part, AI.)"]
     IH -- "re-run: writes gspec/vN+1/environment.md" --> EI
-    EI -- "no, or Delegated" --> RE1["AI: RequirementsEngineer<br/>round sdais/props/gspec/vR/<br/>questions + at least three GSPs"]
+    EI -- "no, or Delegated" --> RE1["AI: RequirementsEngineer<br/>round sdais/proposals/gspec/vR/<br/>questions + at least three GSPs"]
     RE1 --> Q{"Open questions?"}
     Q -- yes --> QA["Human accepts exactly one GSP<br/>re-run applies it to gspec/vN+1/"]
     QA --> RE1
@@ -269,25 +269,25 @@ flowchart TD
     RE2 --> HR["Human reviews rsf/v1/<br/>amends, adds, or deletes"]
     HR --> RSF
     LIB[("sdais/library/id/vN<br/>adopted pinned files")] -.-> RSF
-    RSF["Human: Requirements Specification (RSF)<br/>FR · NFR · C · E · AC"] --> SA["AI: SemanticAuditor<br/>audit round sdais/props/rsf/vR/<br/>libraries, ambiguity, contradictions, infeasibility"]
+    RSF["Human: Requirements Specification (RSF)<br/>FR · NFR · C · E · AC"] --> SA["AI: SemanticAuditor<br/>audit round sdais/proposals/rsf/vR/<br/>libraries, ambiguity, contradictions, infeasibility"]
     SA --> F{"Findings?"}
     F -- yes --> RSP["AI: at least three RSF Solution Proposals (RSP)<br/>Recommended · Alternative · Own<br/>Status: Draft"]
     RSP --> ACC["Human accepts exactly one RSP<br/>may edit it or write Notes"]
     ACC -- "re-run: applies accepted RSP to rsf/vN+1/,<br/>or rejects the round if zero or several accepted" --> SA
     F -- "no (Cleared)" --> E{"Active E- items?"}
-    E -- yes --> G["AI: Grounder<br/>round sdais/props/env/vR/<br/>verifies E- items against real infrastructure"]
+    E -- yes --> G["AI: Grounder<br/>round sdais/proposals/env/vR/<br/>verifies E- items against real infrastructure"]
     G --> GU{"ENV-UNRESOLVABLE<br/>findings?"}
     GU -- yes --> GE["Human accepts exactly one ESP<br/>re-run applies it to rsf/vN+1/"]
     GE --> G
     GU -- no --> AR{"Architect step?<br/>optional"}
     E -- no --> AR
-    AR -- yes --> A["AI: Architect (propose)<br/>writes props/adf/v<R>/ ADP proposals"]
+    AR -- yes --> A["AI: Architect (propose)<br/>writes proposals/adf/v<R>/ ADP proposals"]
     A --> AA{"Human accepts<br/>one ADP proposal"}
     AA -- "set Status=Accepted, re-run" --> AFIN["AI: Architect (apply)<br/>writes adf/v<R>/ all Approved+Accepted"]
     AFIN --> GEN
     AFIN -- "ADF needs revision<br/>re-run → propose v<R+1>" --> A
     AR -- no --> GEN
-    GEN["AI: Generator<br/>writes implementation/ code + tests<br/>with ANN blocks"] --> REV["AI: Reviewer<br/>round sdais/props/impl/vR/<br/>build, tests, specs, contracts, security"]
+    GEN["AI: Generator<br/>writes implementation/ code + tests<br/>with ANN blocks"] --> REV["AI: Reviewer<br/>round sdais/proposals/impl/vR/<br/>build, tests, specs, contracts, security"]
     REV --> V{"Findings?"}
     V -- yes --> IMP["AI: at least three implementation proposals (IMP)<br/>Recommended · 2 Alternatives · Own<br/>Status: Draft"]
     IMP --> IACC["Human accepts exactly one IMP"]
@@ -393,7 +393,7 @@ paragraphs, conversation fragments, or any other form are all accepted.
 
 Run the RequirementsEngineer from the project root with the prompt from
 `sdais/prompts/requirements-engineer.md`. Each run is one **round** written to
-`sdais/props/gspec/v<R>/`.
+`sdais/proposals/gspec/v<R>/`.
 
 The first rounds are **interview rounds** about the environment (see
 [Environment Interview](#environment-interview)). Customers rarely write down
@@ -559,7 +559,7 @@ Related: [FR-NNNN]
 
 ### Step 2 — Semantic Audit Loop
 
-Before any code is generated the RSF must pass a semantic audit. The SemanticAuditor never edits an existing RSF version. Each run is one **audit round** written to `sdais/props/rsf/v<R>/` (see [Solution Proposals](#solution-proposals)). Instead of asking the human to resolve every finding separately, which tends to produce ever more detailed follow-up questions, the auditor proposes complete solutions for the RSF as a whole: **RSF Solution Proposals (RSP)**. The human accepts exactly one of them, and the auditor applies it verbatim in the next round.
+Before any code is generated the RSF must pass a semantic audit. The SemanticAuditor never edits an existing RSF version. Each run is one **audit round** written to `sdais/proposals/rsf/v<R>/` (see [Solution Proposals](#solution-proposals)). Instead of asking the human to resolve every finding separately, which tends to produce ever more detailed follow-up questions, the auditor proposes complete solutions for the RSF as a whole: **RSF Solution Proposals (RSP)**. The human accepts exactly one of them, and the auditor applies it verbatim in the next round.
 
 #### Step 2.1 — Run the SemanticAuditor
 
@@ -618,7 +618,7 @@ between adopted libraries, or between an AC and its library use
 
 Run the Grounder agent when any active `E-` item exists in the cleared RSF. Use the prompt from `sdais/prompts/grounder.md`.
 
-The Grounder reads every `E-` item and attempts to confirm that each named infrastructure element (database, service endpoint, message queue, file path, API, etc.) exists and matches the item description. For each confirmed element it sets `**Verified:** true` in place. Each run is one grounding **round** written to `sdais/props/env/v<R>/` (see [Solution Proposals](#solution-proposals)):
+The Grounder reads every `E-` item and attempts to confirm that each named infrastructure element (database, service endpoint, message queue, file path, API, etc.) exists and matches the item description. For each confirmed element it sets `**Verified:** true` in place. Each run is one grounding **round** written to `sdais/proposals/env/v<R>/` (see [Solution Proposals](#solution-proposals)):
 
 - `report.md` lists the confirmed elements and one `ENV-UNRESOLVABLE` finding per element that could not be confirmed, including what was observed instead.
 - With findings, at least three **environment Solution Proposals (ESP)** with status `Draft`: Recommended, Alternative, and Own. Each resolves all findings coherently and documents its impact on dependent requirements and its compromises.
@@ -655,7 +655,7 @@ Step 4 is optional and skipped unless either of the following conditions holds:
 
 When Step 4 runs, provide all cleared RSF items and the library files reachable from their `**Libraries:**` fields to the Architect agent. Use the prompt from `sdais/prompts/architect.md`.
 
-The Architect uses the standard **Solution Proposal** mechanism shared with RequirementsEngineer, SemanticAuditor, and Grounder: it writes architecture proposals to `sdais/props/adf/v<R>/` and, when the human accepts one, applies it by writing the full ADF set to `sdais/adf/v<R>/`.
+The Architect uses the standard **Solution Proposal** mechanism shared with RequirementsEngineer, SemanticAuditor, and Grounder: it writes architecture proposals to `sdais/proposals/adf/v<R>/` and, when the human accepts one, applies it by writing the full ADF set to `sdais/adf/v<R>/`.
 
 The Architect reads all active RSF items plus their resolved library closures and produces an Architecture Definition File set (ADF) under `sdais/adf/v<R>/`. The set separates concerns so that architecture can be reviewed, linked, and evolved without rewriting one monolithic document. The Architect does not read or write source code and does not write `[ANN]` blocks.
 
@@ -722,7 +722,7 @@ architecture and integration contracts. Every component and interface names
 the pinned libraries it realizes. An ADF decision may not silently change a
 library-defined rule; any conflict returns to semantic audit.
 
-**Human review gate:** the Architect writes ADP proposals to `sdais/props/adf/v<R>/` (Status=Draft). The human reads them and either:
+**Human review gate:** the Architect writes ADP proposals to `sdais/proposals/adf/v<R>/` (Status=Draft). The human reads them and either:
 - **Accepts** — sets Status=Accepted on exactly one ADP proposal and re-runs the Architect; the Architect (apply mode) writes `sdais/adf/v<R>/` with all core documents Approved and all ADRs Accepted, then proceed to Step 5. If the ADF needs a revision, re-run the Architect again — it starts a new proposal round automatically (v<R+1>).
 - **Wants a different direction** — fills in `prop-own.md` with the desired approach, sets its Status to Accepted, and re-runs; the Architect applies it as a custom direction. Previous rounds are preserved as history (v1, v2, v3, …).
 
@@ -764,7 +764,7 @@ Provide the annotated implementation and tests, all active RSF item files, and
 their resolved library closures to the Reviewer. Use the prompt from
 `sdais/prompts/reviewer.md`. The Reviewer needs shell execution.
 
-Each run is one round under `sdais/props/impl/v<R>/`. The Reviewer builds the
+Each run is one round under `sdais/proposals/impl/v<R>/`. The Reviewer builds the
 implementation, runs the standard static check and the complete test suite,
 checks every `[ANN]` block and every active RSF item, checks test coverage and
 test fidelity, and performs the security audit. It writes `report.md` with the
@@ -782,7 +782,7 @@ toolchain or run the Reviewer with a tool that can execute them.
 
 ### Step 7 — Accept one proposal and run the Refiner
 
-Read `sdais/props/impl/v<R>/`. Set `**Status:** Accepted` in exactly one
+Read `sdais/proposals/impl/v<R>/`. Set `**Status:** Accepted` in exactly one
 proposal, optionally after editing it, or complete and accept `prop-own.md`.
 Write feedback under `## Notes` if needed. Then run the Refiner with the prompt
 from `sdais/prompts/refiner.md`.
@@ -840,7 +840,7 @@ Refiner consume. Legacy mode retains the earlier in-place handoff.
 
 ### SpecificationEngineer Archetype
 
-Both RequirementsEngineer and TransformationEngineer are instances of the SpecificationEngineer archetype: each accepts free-form prose, refines it through an iterative clarification loop, and produces formal SDAIS artefacts. RequirementsEngineer produces RSF items from `sdais/gspec/`; TransformationEngineer produces TRS items and CDF files from `sdais/tspec/`. Both start with the same environment interview (see [Environment Interview](#environment-interview)); the TransformationEngineer asks about the as-is and the to-be environment. The clarification protocol is identical: each run is a round under `sdais/props/gspec/` or `sdais/props/tspec/` with a report of open questions and at least three Solution Proposals answering all of them; the human accepts exactly one, and the next run applies it to a new prose snapshot. The output schema differs between the two agents.
+Both RequirementsEngineer and TransformationEngineer are instances of the SpecificationEngineer archetype: each accepts free-form prose, refines it through an iterative clarification loop, and produces formal SDAIS artefacts. RequirementsEngineer produces RSF items from `sdais/gspec/`; TransformationEngineer produces TRS items and CDF files from `sdais/tspec/`. Both start with the same environment interview (see [Environment Interview](#environment-interview)); the TransformationEngineer asks about the as-is and the to-be environment. The clarification protocol is identical: each run is a round under `sdais/proposals/gspec/` or `sdais/proposals/tspec/` with a report of open questions and at least three Solution Proposals answering all of them; the human accepts exactly one, and the next run applies it to a new prose snapshot. The output schema differs between the two agents.
 
 Both engineers recognize explicit pinned library references in the highest input
 version, read them for defined terms, preserve them through later prose
@@ -855,7 +855,7 @@ adoption triggers a clarification question.
 flowchart TD
     TS["Human: TRS<br/>fuzzy prior knowledge + transformation intent<br/>optional TransformationEngineer loop on tspec/"] --> AN["AI: Analyzer<br/>annotates existing code in place<br/>derives RSF v1, appends findings"]
     LIB[("sdais/library/id/vN<br/>adopted pinned files")] -.-> TS
-    AN --> SA["Semantic Audit Loop<br/>rounds in props/rsf/ with RSPs<br/>resolves libraries; audits composed contract"]
+    AN --> SA["Semantic Audit Loop<br/>rounds in proposals/rsf/ with RSPs<br/>resolves libraries; audits composed contract"]
     SA --> CL["Cleared RSF + annotated existing code"]
     CL --> CDF["Human activates CDF(s)"]
     CDF --> TR["AI: Transformation<br/>writes implementation/ target<br/>stable ANN-IDs; legacy source untouched"]
@@ -885,7 +885,7 @@ Create `sdais/tspec/v1/` and write one or more files describing the existing sys
 
 #### Step 0.2 — Run the TransformationEngineer
 
-Run the TransformationEngineer with the prompt from `sdais/prompts/transformation-engineer.md`. It works exactly like the RequirementsEngineer in Step 0 of SDAIS-G, writing its rounds to `sdais/props/tspec/v<R>/`. It also starts with environment interview rounds. Each dimension has an **as-is** part (the existing system) and a **to-be** part (the transformed target). The agent inspects build files, manifests, deployment descriptors, and configuration of the existing codebase and pre-ticks what they show, citing the path; you confirm or correct. `Answered` and `Delegated` work as in SDAIS-G and write `sdais/tspec/v<N+1>/environment.md`. AI-decided as-is values have no evidence and lead to `Low` confidence. Afterwards each clarification round writes a `report.md` with every question about passages that are ambiguous, use undefined terms, make tacit assumptions about legacy system behaviour, or state transformation goals without measurable targets, and at least three **tspec Solution Proposals (TSP)** — Recommended, Alternative, and Own — that answer all questions coherently. Answers about existing behaviour state their evidence (code path, configuration key, document) or are listed as assumptions under Compromises.
+Run the TransformationEngineer with the prompt from `sdais/prompts/transformation-engineer.md`. It works exactly like the RequirementsEngineer in Step 0 of SDAIS-G, writing its rounds to `sdais/proposals/tspec/v<R>/`. It also starts with environment interview rounds. Each dimension has an **as-is** part (the existing system) and a **to-be** part (the transformed target). The agent inspects build files, manifests, deployment descriptors, and configuration of the existing codebase and pre-ticks what they show, citing the path; you confirm or correct. `Answered` and `Delegated` work as in SDAIS-G and write `sdais/tspec/v<N+1>/environment.md`. AI-decided as-is values have no evidence and lead to `Low` confidence. Afterwards each clarification round writes a `report.md` with every question about passages that are ambiguous, use undefined terms, make tacit assumptions about legacy system behaviour, or state transformation goals without measurable targets, and at least three **tspec Solution Proposals (TSP)** — Recommended, Alternative, and Own — that answer all questions coherently. Answers about existing behaviour state their evidence (code path, configuration key, document) or are listed as assumptions under Compromises.
 
 #### Step 0.3 — Accept one proposal
 
@@ -1128,7 +1128,7 @@ Any tool, prompt, or human that regenerates `AGENTS.md` must preserve the entire
 - **Role:** Validates domain-specific business rules beyond functional correctness.
 - **Triggers:** Review extension — applied by the Reviewer in every review round.
 - **Reads:** Annotated source files; active RSF items; domain rule catalogue.
-- **Writes:** Findings in the Reviewer round `sdais/props/impl/v<R>/report.md` with category `DOMAIN-RULE` and titles prefixed `DOMAIN-`; resolved by the round's IMP proposals.
+- **Writes:** Findings in the Reviewer round `sdais/proposals/impl/v<R>/report.md` with category `DOMAIN-RULE` and titles prefixed `DOMAIN-`; resolved by the round's IMP proposals.
 - **Annotation Permissions:** None of its own — the Reviewer sets `(VERIFIED)` on affected blocks.
 - **Prompt:** `sdais/prompts/domain-auditor.md`
 
@@ -1137,7 +1137,7 @@ Any tool, prompt, or human that regenerates `AGENTS.md` must preserve the entire
 - **Role:** GDPR-specific data-flow audit; verifies that all personal data handling complies with GDPR requirements.
 - **Triggers:** Review extension — applied by the Reviewer in every review round while at least one active `[ANN]` block carries `(CONSTRAINT:SEC) PII`.
 - **Reads:** Annotated source files; active RSF items; GDPR compliance checklist.
-- **Writes:** Findings in the Reviewer round `sdais/props/impl/v<R>/report.md` with category `GDPR` and titles prefixed `GDPR-`; resolved by the round's IMP proposals.
+- **Writes:** Findings in the Reviewer round `sdais/proposals/impl/v<R>/report.md` with category `GDPR` and titles prefixed `GDPR-`; resolved by the round's IMP proposals.
 - **Annotation Permissions:** None of its own — the Reviewer sets `(VERIFIED)` on affected blocks.
 - **Prompt:** `sdais/prompts/compliance-auditor-gdpr.md`
 
@@ -1195,7 +1195,7 @@ func parseAddress(raw string) (host string, port int, err error) {
 func parseAddress(raw string) (host string, port int, err error) {
 ```
 
-The finding itself lives only in `sdais/props/impl/v1/report.md`, for example
+The finding itself lives only in `sdais/proposals/impl/v1/report.md`, for example
 `### F2: Empty Address Reaches net.SplitHostPort` with
 `- **References:** [ANN-7f3a9c2e] implementation/internal/imap/address.go, [FR-0003]`.
 
@@ -1288,7 +1288,7 @@ Agents must not modify `[ANN]` blocks beyond these permitted actions:
 
 `(ANN-ID)` is written only at block creation time — by Generator, Analyzer, or the Refiner for a unit an accepted proposal adds. No agent may modify an existing `(ANN-ID)` under any circumstance, except Transformation applying the split/merge rules.
 
-Implementation review findings are not written into `[ANN]` blocks; they live in the Reviewer round reports under `sdais/props/impl/`. Blocks written under the earlier per-finding review scheme may still carry `(FINDING:n)`, `(SEVERITY:n)`, `(HINT:n)`, `(FINDING:n:STATUS)`, `(FIELD-CHANGE:n)`, or `(TEST-MODE)` labels and the `(AGENT)` values `SecurityAuditor` or `TestGenerator`. They are legacy history: agents ignore them as input, never add new ones, and leave them in place.
+Implementation review findings are not written into `[ANN]` blocks; they live in the Reviewer round reports under `sdais/proposals/impl/`. Blocks written under the earlier per-finding review scheme may still carry `(FINDING:n)`, `(SEVERITY:n)`, `(HINT:n)`, `(FINDING:n:STATUS)`, `(FIELD-CHANGE:n)`, or `(TEST-MODE)` labels and the `(AGENT)` values `SecurityAuditor` or `TestGenerator`. They are legacy history: agents ignore them as input, never add new ones, and leave them in place.
 
 ---
 
@@ -1330,7 +1330,7 @@ Implementation review findings are not written into `[ANN]` blocks; they live in
 
 ### Refinement Labels
 
-Implementation findings are recorded in `sdais/props/impl/v<R>/report.md` and resolved through Solution Proposals, not in `[ANN]` blocks. The Refiner documents each descriptive field it changes with one label.
+Implementation findings are recorded in `sdais/proposals/impl/v<R>/report.md` and resolved through Solution Proposals, not in `[ANN]` blocks. The Refiner documents each descriptive field it changes with one label.
 
 | Label              | Cardinality | Written by | Description |
 |--------------------|-------------|------------|-------------|
@@ -1343,9 +1343,9 @@ Implementation findings are recorded in `sdais/props/impl/v<R>/report.md` and re
 | `RequirementsEngineer`   | Clarification and RSF derivation from free-form prose in `sdais/gspec/`        |
 | `TransformationEngineer` | Clarification and TRS/CDF derivation from free-form prose in `sdais/tspec/`   |
 | `Generator`              | Initial synthesis of implementation and tests from RSF                         |
-| `Reviewer`        | Review round: build, tests, specification, contracts, security; sets `(VERIFIED)`; writes rounds with Solution Proposals to `props/impl/` |
+| `Reviewer`        | Review round: build, tests, specification, contracts, security; sets `(VERIFIED)`; writes rounds with Solution Proposals to `proposals/impl/` |
 | `Refiner`         | Applies the accepted implementation Solution Proposal to code and tests        |
-| `SemanticAuditor` | RSF-level semantic validation before generation; writes rounds with Solution Proposals to `props/rsf/` and applies the accepted one |
+| `SemanticAuditor` | RSF-level semantic validation before generation; writes rounds with Solution Proposals to `proposals/rsf/` and applies the accepted one |
 | `Analyzer`        | Transformation: annotates existing codebase; derives RSF items; appends findings to RSF files |
 | `Transformation`  | Transformation: applies CDF transformations; preserves `(ANN-ID)` values       |
 | `Architect`       | Produces the ADF document set from cleared RSF; runs between infrastructure grounding and generation |
@@ -1364,7 +1364,7 @@ Implementation findings are recorded in `sdais/props/impl/v<R>/report.md` and re
 
 ## Finding Categories
 
-SemanticAuditor and Grounder findings are recorded per round in `sdais/props/rsf/v<R>/report.md` and `sdais/props/env/v<R>/report.md` and resolved through Solution Proposals. Analyzer findings are appended to RSF item files in `## Findings` sections. Each finding has exactly one of the following categories:
+SemanticAuditor and Grounder findings are recorded per round in `sdais/proposals/rsf/v<R>/report.md` and `sdais/proposals/env/v<R>/report.md` and resolved through Solution Proposals. Analyzer findings are appended to RSF item files in `## Findings` sections. Each finding has exactly one of the following categories:
 
 | Category | Written by | Description |
 |---|---|---|
@@ -1383,7 +1383,7 @@ Implementation findings of the Reviewer use their own categories; see Review Fin
 
 ## Review Finding Categories
 
-Reviewer findings are recorded per round in `sdais/props/impl/v<R>/report.md` and resolved through implementation Solution Proposals. Each finding has exactly one category and a severity of `Critical`, `High`, `Medium`, or `Low`.
+Reviewer findings are recorded per round in `sdais/proposals/impl/v<R>/report.md` and resolved through implementation Solution Proposals. Each finding has exactly one category and a severity of `Critical`, `High`, `Medium`, or `Low`.
 
 | Category | Description |
 |---|---|
@@ -1485,7 +1485,7 @@ as-is values it finds in the existing codebase and cites the path.
 ### Interview round
 
 An interview round lives in the same round sequence as the clarification rounds
-(`props/gspec/v<R>/` or `props/tspec/v<R>/`). Its `report.md` has
+(`proposals/gspec/v<R>/` or `proposals/tspec/v<R>/`). Its `report.md` has
 `**Result:** Interview` and `**Interview:** Open` and lists the open
 dimensions. It has no proposals. The form is `interview.md`:
 
@@ -1567,16 +1567,16 @@ statements drive its CDFs.
 
 ## Solution Proposals
 
-Six agents resolve what they find through **Solution Proposals** instead of isolated per-item answers: each proposal resolves *all* questions or findings of a round with one coherent strategy, so the result stays homogeneous and the loop converges. All proposals live under `sdais/props/`, one directory per round.
+Six agents resolve what they find through **Solution Proposals** instead of isolated per-item answers: each proposal resolves *all* questions or findings of a round with one coherent strategy, so the result stays homogeneous and the loop converges. All proposals live under `sdais/proposals/`, one directory per round.
 
 | Domain | Agent | Round directory | Proposal ID | Resolves | Applied to |
 |---|---|---|---|---|---|
-| gspec | RequirementsEngineer | `props/gspec/v<R>/` | `GSP-<R>-<X>` | Questions `Q<n>` about the prose | `gspec/v<N+1>/` (full snapshot) |
-| tspec | TransformationEngineer | `props/tspec/v<R>/` | `TSP-<R>-<X>` | Questions `Q<n>` about the prose | `tspec/v<N+1>/` (full snapshot) |
-| rsf | SemanticAuditor | `props/rsf/v<R>/` | `RSP-<R>-<X>` | Findings `F<n>` | `rsf/v<N+1>/` (changed items only) |
-| env | Grounder | `props/env/v<R>/` | `ESP-<R>-<X>` | `ENV-UNRESOLVABLE` findings `F<n>` | `rsf/v<N+1>/` (changed items only) |
-| adf | Architect | `props/adf/v<R>/` | `ADP-<R>-<X>` | Architecture concept (all active RSF items) | `adf/v<R>/` (full ADF set, all Approved+Accepted) |
-| impl | Reviewer (proposes), Refiner (applies) | `props/impl/v<R>/` | `IMP-<R>-<X>` | Review findings `F<n>` | implementation code and tests |
+| gspec | RequirementsEngineer | `proposals/gspec/v<R>/` | `GSP-<R>-<X>` | Questions `Q<n>` about the prose | `gspec/v<N+1>/` (full snapshot) |
+| tspec | TransformationEngineer | `proposals/tspec/v<R>/` | `TSP-<R>-<X>` | Questions `Q<n>` about the prose | `tspec/v<N+1>/` (full snapshot) |
+| rsf | SemanticAuditor | `proposals/rsf/v<R>/` | `RSP-<R>-<X>` | Findings `F<n>` | `rsf/v<N+1>/` (changed items only) |
+| env | Grounder | `proposals/env/v<R>/` | `ESP-<R>-<X>` | `ENV-UNRESOLVABLE` findings `F<n>` | `rsf/v<N+1>/` (changed items only) |
+| adf | Architect | `proposals/adf/v<R>/` | `ADP-<R>-<X>` | Architecture concept (all active RSF items) | `adf/v<R>/` (full ADF set, all Approved+Accepted) |
+| impl | Reviewer (proposes), Refiner (applies) | `proposals/impl/v<R>/` | `IMP-<R>-<X>` | Review findings `F<n>` | implementation code and tests |
 
 Rounds are numbered from 1 per domain and increase with every run of the owning agent. Each run first settles the previous round, then analyses, then writes the next round. In the impl domain the work is split: the Reviewer proposes and the Refiner applies; see Implementation Review Loop. The gspec and tspec sequences also contain interview rounds without proposals; see [Environment Interview](#environment-interview).
 

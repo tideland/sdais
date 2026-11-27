@@ -17,7 +17,7 @@ flowchart TD
     BI -- Yes --> BJ[RequirementsEngineer\ninterview round\ninterview.md form]
     BJ --> BK[Fill in the form\nAnswered or Delegated\nre-run writes environment.md]
     BK --> BI
-    BI -- No / Delegated --> B4[RequirementsEngineer\nround sdais/props/gspec/vR/]
+    BI -- No / Delegated --> B4[RequirementsEngineer\nround sdais/proposals/gspec/vR/]
     B4 --> B5{Open questions?}
     B5 -- Yes --> B6[Accept exactly one\ngspec Solution Proposal\nre-run applies it]
     B6 --> B4
@@ -27,17 +27,17 @@ flowchart TD
     LIB[(Adopted pinned files\nsdais/library/id/vN)] --> C
     C[Step 1\nAuthor / review RSF items\nFR · NFR · C · E · AC] --> D[Step 2\nSemanticAuditor]
     D --> E{Findings?}
-    E -- Yes --> F[Accept exactly one\nRSF Solution Proposal\nsdais/props/rsf/vR/]
+    E -- Yes --> F[Accept exactly one\nRSF Solution Proposal\nsdais/proposals/rsf/vR/]
     F --> D
     E -- No: Cleared --> G{E- items?}
     G -- Yes --> H[Step 3\nGrounder]
     H --> I{ENV-UNRESOLVABLE\nfindings?}
-    I -- Yes --> J[Accept exactly one\nenvironment Solution Proposal\nsdais/props/env/vR/]
+    I -- Yes --> J[Accept exactly one\nenvironment Solution Proposal\nsdais/proposals/env/vR/]
     J --> H
     I -- No --> K
     G -- No --> K[Step 4\nArchitect\noptional]
     K --> L[Step 5\nGenerator\nwrite implementation/\ncode + tests]
-    L --> M[Step 6\nReviewer\nround sdais/props/impl/vR/]
+    L --> M[Step 6\nReviewer\nround sdais/proposals/impl/vR/]
     M --> N{Findings?}
     N -- Yes --> N2[Accept exactly one\nimplementation Solution Proposal]
     N2 --> O[Step 7\nRefiner\napplies it]
@@ -118,7 +118,7 @@ This creates `AGENTS.md`, the managed implementation workspace, and the
     │       ├── c-0000-template.md
     │       ├── e-0000-template.md
     │       └── ac-0000-template.md
-    └── props/                # Solution Proposals, created by the agents per round:
+    └── proposals/            # Solution Proposals, created by the agents per round:
                               #   gspec/, tspec/, rsf/, env/, adf/, impl/
 ```
 
@@ -166,7 +166,7 @@ Use Step 0 when you have a clear idea of what you want but struggle to express i
 ### How it works
 
 1. Create `sdais/gspec/v1/` and write one or more files describing what the system should do. No filename convention or format constraint applies — bullet points, paragraphs, or any mixture.
-2. Run the **RequirementsEngineer**. Each run is one round in `sdais/props/gspec/v<R>/`. The first rounds are **interview rounds** about the environment you might take for granted: operating systems, user interface, existing systems and dependencies, deployment, operations, and more. The agent asks only about dimensions your prose leaves open, in `interview.md`, a form with checkboxes and text fields. Fill it in and set its `**Status:**` to `Answered` (the next run writes your answers to `sdais/gspec/v<N+1>/environment.md` and asks about what is still open) or `Delegated`, meaning "It's your part, AI.": the next run decides everything still open, lists those decisions at the end of `environment.md`, and moves on. A `Your part, AI` box on a single question delegates just that question. After the interview, each clarification round's `report.md` lists every question that blocks RSF generation, each with the quoted passage it concerns, and at least three **gspec Solution Proposals (GSP)** answer all questions at once — `prop-a-*` is the **Recommended** answer set, `prop-b-*` (optionally `prop-c-*`) an **Alternative** strategy, and `prop-own.md` a template for **your own** answers. Each proposal states its strategy, one answer per question, the exact prose changes, the impact on other passages, and its compromises (narrowed scope, deferred features, assumptions). Your spec files stay pure prose.
+2. Run the **RequirementsEngineer**. Each run is one round in `sdais/proposals/gspec/v<R>/`. The first rounds are **interview rounds** about the environment you might take for granted: operating systems, user interface, existing systems and dependencies, deployment, operations, and more. The agent asks only about dimensions your prose leaves open, in `interview.md`, a form with checkboxes and text fields. Fill it in and set its `**Status:**` to `Answered` (the next run writes your answers to `sdais/gspec/v<N+1>/environment.md` and asks about what is still open) or `Delegated`, meaning "It's your part, AI.": the next run decides everything still open, lists those decisions at the end of `environment.md`, and moves on. A `Your part, AI` box on a single question delegates just that question. After the interview, each clarification round's `report.md` lists every question that blocks RSF generation, each with the quoted passage it concerns, and at least three **gspec Solution Proposals (GSP)** answer all questions at once — `prop-a-*` is the **Recommended** answer set, `prop-b-*` (optionally `prop-c-*`) an **Alternative** strategy, and `prop-own.md` a template for **your own** answers. Each proposal states its strategy, one answer per question, the exact prose changes, the impact on other passages, and its compromises (narrowed scope, deferred features, assumptions). Your spec files stay pure prose.
 3. Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`. Feedback for the next round goes under `## Notes`.
 4. Re-run the RequirementsEngineer. It applies the accepted proposal to a new snapshot `sdais/gspec/v<N+1>/` and analyses again. Accepting none or more than one yields new alternatives. Accepted answers are binding and not asked again. Repeat until a round reports `Result: Cleared`.
 5. In the run that reports `Cleared`, the agent generates the RSF: it reads the clean spec files and writes one RSF item file per derived requirement into `sdais/rsf/v1/`, each carrying a `**Source:**` field pointing to the spec file it was derived from and, where explicitly adopted, the smallest applicable `**Libraries:**` set.
@@ -263,7 +263,7 @@ Before any code is generated, the RSF must pass a semantic audit. This is the qu
 
 Rather than asking you to resolve every finding on its own, which tends to produce ever more detailed questions without converging, the auditor proposes complete solutions for the whole RSF.
 
-1. Run the **SemanticAuditor**. Each run is one audit round written to `sdais/props/rsf/v<R>/`:
+1. Run the **SemanticAuditor**. Each run is one audit round written to `sdais/proposals/rsf/v<R>/`:
    - `report.md` lists every finding of the round (category, severity, references, description) and the result, `Cleared` or `Findings`.
    - With findings, at least three **RSF Solution Proposals (RSP)**, all with `**Status:** Draft`: `prop-a-*` is the **Recommended** solution, `prop-b-*` (optionally `prop-c-*`) an **Alternative** with a different strategy, and `prop-own.md` a template for **your own** solution.
 2. Each proposal covers every finding and documents its **Strategy**, the exact **Changes** per RSF item (Fix, Weaken, New, Supersede, Split, Drop, Waive) with the findings each change resolves, the **Impact** on items it leaves unchanged, and its **Compromises**: weakened bounds or ACs (e.g. speed or resources), dropped requirements, and waived findings, each with its reason.
@@ -287,7 +287,7 @@ Mandatory when `E-` items are present. Skip this step only if the RSF has no env
 
 The Grounder verifies each `E-` item against real infrastructure — checking database connections, service endpoints, environment variables, file paths, secret mounts, etc. For each confirmed element it sets `**Verified:** true`. Like the SemanticAuditor, it works in rounds with Solution Proposals:
 
-1. Run the **Grounder**. Each run is one round in `sdais/props/env/v<R>/`: `report.md` lists the confirmed elements and one `ENV-UNRESOLVABLE` finding per element it could not confirm, including what it observed instead.
+1. Run the **Grounder**. Each run is one round in `sdais/proposals/env/v<R>/`: `report.md` lists the confirmed elements and one `ENV-UNRESOLVABLE` finding per element it could not confirm, including what it observed instead.
 2. With findings, it writes at least three **environment Solution Proposals (ESP)** — Recommended, Alternative, and Own — each resolving all findings coherently with these actions:
    - **Fix:** align the `E-` item with what actually exists.
    - **Weaken:** keep a dependent requirement with less of the element.
@@ -374,7 +374,7 @@ These labels are the shared language that all subsequent agents read. They are w
 **Prompt:** `sdais/prompts/reviewer.md` | **Recommended model:** High-reasoning (e.g. Claude Opus), run with a tool that can execute shell commands
 
 Run the Reviewer after the Generator and after every Refiner pass. Each run is
-one round in `sdais/props/impl/v<R>/` and reviews the whole implementation, so
+one round in `sdais/proposals/impl/v<R>/` and reviews the whole implementation, so
 a fix that breaks an earlier one shows up again.
 
 The Reviewer:
@@ -411,7 +411,7 @@ them).
 
 **Prompt:** `sdais/prompts/refiner.md` | **Recommended model:** High-coding (e.g. Claude Sonnet)
 
-1. Read `sdais/props/impl/v<R>/`. Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`. Write feedback under `## Notes` if you like.
+1. Read `sdais/proposals/impl/v<R>/`. Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`. Write feedback under `## Notes` if you like.
 2. Run the **Refiner**. It implements every change of the accepted proposal exactly as written — code and tests — and nothing else. It touches tests only through `Test` changes, so tests are never weakened to make them pass. On every touched block it sets `(AGENT) Refiner`, `(VERIFIED) false`, and the round number, and documents changed descriptive labels with `(FIELD-CHANGE)`. It marks the proposal `Applied` and the round `Applied`.
 3. Return to Step 6.
 

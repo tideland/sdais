@@ -81,7 +81,7 @@ Pin the model version for each role in your `AGENTS.md`. Version drift between r
 
 LLMs are stateless between invocations. A Reviewer running in round 3 has no memory of what the Generator intended in round 1 — unless that intent is written into the code itself.
 
-SDAIS solves this with `[ANN]` blocks: structured comment blocks embedded in every generated function, method, and type. They carry the declared task, the RSF items being implemented, preconditions, postconditions, dependencies on other units, and the current verification state. The Reviewer records whether each block is verified; its findings and the proposals that resolve them live in round reports under `sdais/props/impl/`, and the Refiner documents every descriptive field it changes in the block itself.
+SDAIS solves this with `[ANN]` blocks: structured comment blocks embedded in every generated function, method, and type. They carry the declared task, the RSF items being implemented, preconditions, postconditions, dependencies on other units, and the current verification state. The Reviewer records whether each block is verified; its findings and the proposals that resolve them live in round reports under `sdais/proposals/impl/`, and the Refiner documents every descriptive field it changes in the block itself.
 
 The annotation block is the inter-agent protocol. It is what allows a Reviewer to understand a Generator's intent without re-reading the RSF from scratch, and what allows a Refiner to target the exact block that needs correction. It is also the audit trail: every block carries the round number and the agent role that last touched it.
 

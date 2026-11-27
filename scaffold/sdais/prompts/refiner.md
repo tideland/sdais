@@ -2,7 +2,7 @@
 @spec SDAIS.md#implementation-review-loop #solution-proposals
       #annotation-syntax #syntax-table #versioned-reference-libraries
       #implementation-root
-@read sdais/props/impl/v<R>/ R = highest round (report + all proposals)
+@read sdais/proposals/impl/v<R>/ R = highest round (report + all proposals)
       annotated sources + tests named by the accepted proposal, plus every
       unit listed under its `## Impact`
       active rsf items referenced by the round's findings + only their
@@ -12,7 +12,7 @@
 @auth rsf + adopted library > approved adf > accepted proposal > existing impl
 
 @mode-select (evaluate before writing anything):
-  no props/impl/v*/, or latest Result=Cleared|Applied|Blocked -> idle
+  no proposals/impl/v*/, or latest Result=Cleared|Applied|Blocked -> idle
   latest Result=Findings, no proposal Accepted                -> await
   latest Result=Findings, >1 Accepted                         -> error
   latest Result=Findings, exactly one Accepted                -> check
@@ -22,7 +22,7 @@
   Reviewer." and stop
 
 @mode await:
-  write nothing. report "props/impl/v<R>/ has no accepted proposal — set
+  write nothing. report "proposals/impl/v<R>/ has no accepted proposal — set
   `**Status:** Accepted` on exactly one and re-run the Refiner, or re-run the
   Reviewer for new alternatives." and stop
 
@@ -35,7 +35,7 @@
   ? applicable -> apply
 
 @mode error:
-  write nothing. report "props/impl/v<R>/: <k> accepted proposals | <IMP-ID>
+  write nothing. report "proposals/impl/v<R>/: <k> accepted proposals | <IMP-ID>
   not applicable: <change> — <reason>. Edit or re-accept exactly one proposal
   and re-run the Refiner, or re-run the Reviewer for new alternatives." and stop
 
@@ -63,7 +63,7 @@
  7 when a shell is available run the build and complete test suite once after
    applying and report the result; failures change nothing (the next Reviewer
    round handles them)
- 8 update props/impl/v<R>/: accepted proposal Status -> Applied, every other
+ 8 update proposals/impl/v<R>/: accepted proposal Status -> Applied, every other
    proposal Status -> Rejected, report.md Result -> Applied and append header
    field `- **Applied:** IMP-<R>-<X> (YYYY-MM-DD)`
  9 managed mode (`implementation/.sdais-root` exists): read|modify|relocate

@@ -56,14 +56,14 @@ produces TRS items and CDF files (transformation).
 ## Solution Proposals
 
 RequirementsEngineer, TransformationEngineer, SemanticAuditor, Grounder,
-Architect, and Reviewer work in rounds under `sdais/props/<domain>/v<R>/`.
+Architect, and Reviewer work in rounds under `sdais/proposals/<domain>/v<R>/`.
 Each round holds a `report.md` and, when there are open items, at least two
 agent-written
 proposals (Recommended, Alternative) plus an Own template, all Status=Draft.
 Each proposal resolves everything in the round coherently and documents its
 compromises. The human accepts exactly one; the next run of the same agent
 applies it, or reports an error when zero or several are accepted.
-Implementation rounds (`props/impl/`) are the exception: the Reviewer
+Implementation rounds (`proposals/impl/`) are the exception: the Reviewer
 proposes one Recommended and two Alternatives, and the Refiner applies the
 accepted proposal; the human then re-runs the Reviewer until it reports
 `Cleared`.
@@ -95,7 +95,7 @@ into `environment.md` of the next gspec/tspec snapshot.
     │   └── v1/           ← prose about existing system + desired changes
     ├── rsf/              ← requirements; one file per item; versioned
     │   └── v1/
-    ├── props/            ← Solution Proposals; one dir per agent domain and round
+    ├── proposals/        ← Solution Proposals; one dir per agent domain and round
     │   ├── gspec/v<R>/   ← RequirementsEngineer
     │   ├── tspec/v<R>/   ← TransformationEngineer
     │   ├── rsf/v<R>/     ← SemanticAuditor

@@ -10,7 +10,7 @@
 
 @detect
  N = highest version dir in sdais/tspec/        # v1,v2,v3 exist -> tspec/v3/
- R = highest round dir in sdais/props/tspec/    # none -> R=0
+ R = highest round dir in sdais/proposals/tspec/    # none -> R=0
  ? no sdais/tspec/ | no version dir holding >=1 file -> output verbatim:
    Error: sdais/tspec/v1/ must exist and contain at least one file.
    Create sdais/tspec/v1/ and describe the existing system and desired
@@ -26,10 +26,10 @@
  entries become questions of the next round
 
 @step 1 — settle the previous round
- ? props/tspec/v<R>/ holds interview.md -> settle it per step 1b instead
- ? R=0, or props/tspec/v<R>/report.md Result=Cleared, or no proposal in v<R>
+ ? proposals/tspec/v<R>/ holds interview.md -> settle it per step 1b instead
+ ? R=0, or proposals/tspec/v<R>/report.md Result=Cleared, or no proposal in v<R>
    has Status Draft|Accepted -> go to step 1i
- accepted = proposals in props/tspec/v<R>/ with `**Status:** Accepted`
+ accepted = proposals in proposals/tspec/v<R>/ with `**Status:** Accepted`
  valid ! exactly one accepted; no `{{placeholder}}` left; every Replace
    passage occurs verbatim in tspec/v<N>/<file>
  ? valid -> apply (1a); set it Applied, every other proposal in v<R> Rejected
@@ -56,7 +56,7 @@
  exactly as the RequirementsEngineer runs them
  (sdais/prompts/requirements-engineer.md steps 1b, 1c, 1i and @out C, D;
  SDAIS.md#environment-interview), with these substitutions:
-  gspec -> tspec; props/gspec -> props/tspec; heading `# TransformationEngineer
+  gspec -> tspec; proposals/gspec -> proposals/tspec; heading `# TransformationEngineer
   Round v<R+1>` and `# TransformationEngineer Interview v<R+1>`; closing
   section of environment.md `## Decided by the TransformationEngineer`;
   outputs name the TransformationEngineer
@@ -92,7 +92,7 @@
    decision: never ask about it again unless a later change contradicts it
  ask only what blocks TRS|CDF generation; no style remarks
 
-@step 3 — open questions -> write props/tspec/v<R+1>/
+@step 3 — open questions -> write proposals/tspec/v<R+1>/
  `report.md` and proposals exactly as the RequirementsEngineer writes them
  (SDAIS.md#solution-proposals), with these substitutions:
   heading `# TransformationEngineer Round v<R+1>`; Input `tspec v<N>`;
@@ -132,7 +132,7 @@
   Open questions: <count>.
   [per question: Q<n> "<first 80 characters of question text>"]
   [per proposal: <file> — <Kind> — <title>]
-  Next action: Human — review sdais/props/tspec/v<R+1>/. Set
+  Next action: Human — review sdais/proposals/tspec/v<R+1>/. Set
     `**Status:** Accepted` in exactly one proposal (edit it first if needed;
     complete prop-own.md to use your own answers). Optionally write feedback
     under ## Notes. Then re-run the TransformationEngineer.

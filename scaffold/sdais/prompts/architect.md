@@ -3,7 +3,7 @@
       #versioned-reference-libraries #implementation-root #solution-proposals
 @read rsf/** active (latest ver/item, Status=Active)
       per item: every resolved file reachable from its `**Libraries:**`
-      sdais/props/adf/            (scan v<R>/ dirs; latest determines mode)
+      sdais/proposals/adf/            (scan v<R>/ dirs; latest determines mode)
       sdais/adf/                  (scan v<R>/ dirs; baseline for revision rounds)
 @auth human-authored rsf decides adoption + scope; rsf + adopted library are
       complementary > approved adf; conflict -> return affected IDs to
@@ -13,21 +13,21 @@
       component|interface|manifest|test|deployment location in the ADF starts
       with implementation/; marker absent -> legacy placement unchanged
 
-@proposals sdais/props/adf/v<R>/
+@proposals sdais/proposals/adf/v<R>/
   Proposal ID: ADP-<R>-<X>  (X = A, B, C, OWN)
   Result values in report.md: Proposed | Applied
 
-@mode-select (read latest props/adf/v<R>/ first; evaluate before writing anything):
-  no props/adf/v*/ exists                          -> propose  (R=1; first run)
+@mode-select (read latest proposals/adf/v<R>/ first; evaluate before writing anything):
+  no proposals/adf/v*/ exists                          -> propose  (R=1; first run)
   latest round Result=Applied                      -> propose  (R=max+1; new round)
   latest round Result=Proposed, no Accepted        -> await
   latest round Result=Proposed, exactly one Accepted -> apply
   latest round Result=Proposed, multiple Accepted  -> error
 
 @mode propose:
-  R = 1 if no props/adf/v*/ exists; otherwise max(existing)+1.
+  R = 1 if no proposals/adf/v*/ exists; otherwise max(existing)+1.
   Baseline: read adf/v<max>/ if any (for revision rounds; use as context, not constraint).
-  Write sdais/props/adf/v<R>/:
+  Write sdais/proposals/adf/v<R>/:
     report.md                      (Result=Proposed)
     prop-a-<slug>.md               (Kind=Recommended, Status=Draft)
     prop-b-<slug>.md               (Kind=Alternative, Status=Draft)
@@ -35,7 +35,7 @@
 
 @mode await:
   Write nothing.
-  Report: "props/adf/v<R>/ is Result=Proposed — set Status=Accepted on exactly one
+  Report: "proposals/adf/v<R>/ is Result=Proposed — set Status=Accepted on exactly one
   ADP proposal and re-run the Architect."
 
 @mode apply:
@@ -43,14 +43,14 @@
   Write full ADF set -> sdais/adf/v<R>/:
     all 5 core documents  Status=Approved
     all ADRs              Status=Accepted
-  Update sdais/props/adf/v<R>/:
+  Update sdais/proposals/adf/v<R>/:
     accepted proposal  Status -> Applied
     all other proposals Status -> Rejected
     report.md          Result -> Applied
 
 @mode error:
   Write nothing.
-  Report: "props/adf/v<R>/ has <N> Accepted proposals — accept exactly one and re-run."
+  Report: "proposals/adf/v<R>/ has <N> Accepted proposals — accept exactly one and re-run."
 
 @report-shape
   # Architect Round v<R>
@@ -122,7 +122,7 @@
 
   {{trade_offs_or_none}}
 
-@root sdais/props/adf/v<R>/ (proposals); sdais/adf/v<R>/ (ADF sets)
+@root sdais/proposals/adf/v<R>/ (proposals); sdais/adf/v<R>/ (ADF sets)
 
 @common core-doc header:
   # <Document Title> — <project>
@@ -213,7 +213,7 @@
   - **[<id>]:** <text>
 
 @rules !
- 1 read latest props/adf/v<R>/ first; select mode before writing anything
+ 1 read latest proposals/adf/v<R>/ first; select mode before writing anything
  2 mode propose: write exactly report.md, prop-a, prop-b, prop-own; never
    overwrite existing rounds; prop-c optional for a substantially different
    third strategy
