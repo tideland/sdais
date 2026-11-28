@@ -129,8 +129,8 @@ echo "Scaffolding SDAIS project '$PROJECT' in $TARGET"
 
 cp "$SDAIS_ROOT/sdais.sh" "$TARGET/sdais.sh"
 chmod +x "$TARGET/sdais.sh"
-cp "$SCRIPT_DIR/sdais/gspec/v1/idea.md" "$TARGET/sdais/gspec/v1/idea.md"
-cp -R "$SCRIPT_DIR/sdais/library/." "$TARGET/sdais/library/"
+cp "$SCRIPT_DIR/specification/gspec/v1/idea.md" "$TARGET/specification/gspec/v1/idea.md"
+cp -R "$SCRIPT_DIR/specification/library/." "$TARGET/specification/library/"
 
 # --- generate the CSV -------------------------------------------------------
 
@@ -207,8 +207,8 @@ cat <<EOF
 Done.
   project:  $TARGET
   impl:     implementation/ (managed by .sdais-root)
-  prose:    sdais/gspec/v1/idea.md
-  library:  sdais/library/csv-records/v1/format.md
+  prose:    specification/gspec/v1/idea.md
+  library:  specification/library/csv-records/v1/format.md
   data:     data/records.csv ($DATA_ROWS data rows + 1 header, $CSV_BYTES bytes)
 
 The fixture's E- item names SDAIS_DEMO_INPUT, so the Grounder has something
@@ -218,7 +218,7 @@ real to confirm:
   export SDAIS_DEMO_INPUT="$TARGET/data"
   ./sdais.sh claude <model> RequirementsEngineer
 
-A correct first run writes a proposal round to sdais/proposals/gspec/v1/. Accept
-one proposal, re-run, and the second pass should apply it to sdais/gspec/v2/
-and write sdais/rsf/v1/. See README.md for what to check on each pass.
+A correct first run writes a proposal round to specification/proposals/gspec/v1/. Accept
+one proposal, re-run, and the second pass should apply it to specification/gspec/v2/
+and write specification/rsf/v1/. See README.md for what to check on each pass.
 EOF

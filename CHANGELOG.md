@@ -8,6 +8,20 @@ version will advance to v1.0.0 on first stable release.
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking directory layout.** `sdais/` now contains only the application:
+  `agents/`, `scaffold/`, `scripts/`, and `tests/`. Project specification
+  domains move to `specification/`, protocols to `log/`; `implementation/`,
+  `examples/`, `docs/`, and root entry points retain their roles.
+- `update.sh` migrates legacy directories after checking destination conflicts.
+  It rewrites old specification and custom-agent paths, retaining original
+  versions and a migration protocol under `log/migrations/`. Binary contracts,
+  historical logs, and implementation sources remain unchanged.
+- Distribution archives now include application tooling, tests, and examples.
+
 ## [v0.14.0] — 2026-11-11
 
 ### Added

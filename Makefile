@@ -12,14 +12,14 @@ help:
 	@echo "  make verify ARCHIVE=<path>         Verify an existing release archive"
 
 check:
-	./scripts/check.sh
+	./sdais/scripts/check.sh
 
 release:
-	./scripts/build-release.sh "$(VERSION)"
+	./sdais/scripts/build-release.sh "$(VERSION)"
 
 release-force:
-	./scripts/build-release.sh --force "$(VERSION)"
+	./sdais/scripts/build-release.sh --force "$(VERSION)"
 
 verify:
 	@test -n "$(ARCHIVE)" || { echo "ARCHIVE is required" >&2; exit 1; }
-	./scripts/verify-release.sh "$(ARCHIVE)"
+	./sdais/scripts/verify-release.sh "$(ARCHIVE)"

@@ -26,19 +26,23 @@ extra version-named directory. You can replace the `cp` command with a download
 command that saves the archive as `sdais-v0.14.0.tgz`.
 
 `install.sh` and `update.sh` must be run from this project root — the directory
-that contains `SDAIS.md`, `install.sh`, `update.sh`, and `scaffold/`. Do not run
+that contains `SDAIS.md`, `install.sh`, `update.sh`, and `sdais/scaffold/`. Do not run
 them from inside the SDAIS distribution repository.
 
 The installer argument is a human-readable label substituted into `AGENTS.md`
 — it does not have to match your directory name.
 
-`install.sh` creates `AGENTS.md`, the full `sdais/` scaffold, and the managed
-`implementation/` workspace. The repository-local launcher is `./sdais.sh`.
+`install.sh` creates `AGENTS.md`, installs the application under `sdais/`,
+and creates `specification/`, `implementation/`, and `log/`.
+The repository-local launcher is `./sdais.sh`.
 The installer also places a convenience copy in `~/.local/bin/sdais`; the
 canonical invocation used by SDAIS documentation remains `./sdais.sh` from the
 project root.
 
-`SDAIS.md` in the project root is the distribution file. `install.sh` copies it into `sdais/SDAIS.md` — the project-local copy that agents read. These are intentionally two separate files at different paths: when you upgrade, you replace the root-level `SDAIS.md` and run `./update.sh`, which refreshes `sdais/SDAIS.md` without touching any project content.
+`SDAIS.md` at the project root is the canonical methodology document that
+agents read. There is no second copy inside the application directory.
+The root scripts are entry points; their implementations live in
+`sdais/scripts/`.
 
 To upgrade an existing project, copy or download the new archive into the
 project root, unpack it there, and run:
@@ -48,36 +52,69 @@ tar xzf sdais-v0.14.0.tgz
 ./update.sh --from v0.13.0
 ```
 
-Unpacking replaces only distribution files and the bundled `scaffold/` tree.
-`update.sh` then refreshes managed project files while preserving project
-content as documented below.
+Unpacking replaces application/distribution files, not project specifications,
+implementation, or logs. `update.sh` refreshes managed templates and
+`AGENTS.md`, preserving custom agent extensions.
+
+### Breaking layout migration
+
+```text
+<project-root>/
+├── SDAIS.md, AGENTS.md, install.sh, update.sh, sdais.sh, Makefile, ...
+├── sdais/                 # application only
+│   ├── agents/            # role prompts
+│   ├── scaffold/          # project templates
+│   ├── scripts/           # install, update, launch, release and validation
+│   └── tests/             # application regression tests
+├── specification/         # library, gspec, tspec, rsf, trs, cdf, adf, proposals
+├── implementation/        # generated product workspace
+├── log/                   # agent protocols and migration backups
+├── examples/
+└── docs/
+```
+
+`update.sh` automatically moves old `sdais/<specification-domain>/`
+directories into `specification/`, including deprecated `rar/`. Old `props/`
+becomes `specification/proposals/`; old `sdais/logs/` becomes `log/`.
+Legacy prompts move to `sdais/agents/`, retaining custom agents. Root-level
+entry points remain unchanged.
+
+Migration preflights all destination conflicts and stops before moving any
+project files if both old and new destinations exist. Resolve the conflict
+explicitly rather than expecting an automatic merge. Original specification
+files, custom agent instructions, and the old methodology are retained in a
+timestamped backup under `log/migrations/`. Migration rewrites old paths in
+specification text and custom agent instructions; binary files and historical
+log contents remain unchanged. Original immutable versions are recoverable
+from the backup. Implementation files are not moved or rewritten, and an
+unmarked legacy implementation is not implicitly activated.
 
 ## Versioned Reference Libraries
 
 Place reusable human-authored contracts under
-`sdais/library/<library-id>/v<N>/`. Requirements adopt them explicitly with an
+`specification/library/<library-id>/v<N>/`. Requirements adopt them explicitly with an
 exact file path, for example:
 
 ```markdown
-The puzzle UI must follow `sdais/library/tds/v1/tds.md`.
+The puzzle UI must follow `specification/library/tds/v1/tds.md`.
 ```
 
 The generated or human-authored RSF item carries the same contract separately
 from its prose provenance:
 
 ```markdown
-- **Source:** sdais/gspec/v2/ui.md
-- **Libraries:** sdais/library/tds/v1/tds.md
+- **Source:** specification/gspec/v2/ui.md
+- **Libraries:** specification/library/tds/v1/tds.md
 ```
 
 The mechanism is generic: an API requirement can instead adopt
-`sdais/library/example-api/v2/openapi.yaml#paths`. Libraries are normative only
+`specification/library/example-api/v2/openapi.yaml#paths`. Libraries are normative only
 where human prose or RSF explicitly adopts them. The SemanticAuditor resolves
 and checks them; Architect traces them; Generator and Transformation implement
 them; Reviewer verifies conformance and tests it; Refiner uses the same
 pinned files. To amend a published contract, add `v<N+1>` and update only the
 requirements that adopt it—old requirements keep using their pinned version.
-Update preserves every file under `sdais/library/`.
+Update preserves every file under `specification/library/`.
 
 ---
 
@@ -113,7 +150,7 @@ annotates it in place, Transformation writes the complete target under
 
 ## Running Agents
 
-The `./sdais.sh` script launches any agent role against a model of your choice. Run it from the project root—the directory containing `sdais/prompts/`:
+The `./sdais.sh` script launches any agent role against a model of your choice. Run it from the project root—the directory containing `sdais/agents/`:
 
 ```
 ./sdais.sh                           # interactive menu
@@ -180,6 +217,33 @@ Examples:
 
 Pin the model per role in your `AGENTS.md` to prevent version drift between rounds.
 
+### Timestamped agent protocol
+
+Every direct or interactive launch creates `log/<run-id>`.
+The protocol records UTC timestamps, agent, CLI tool, requested model, and
+exit code. Every agent is instructed to log each workflow step and the exact
+paths of created, modified, or deleted artefacts, such as
+`specification/proposals/gspec/v2/prop-a-example.md`.
+
+The injected instructions provide the run ID and logging command:
+
+```sh
+./sdais.sh --log-step <run-id> "3 write round" started
+./sdais.sh --log-step <run-id> "3 write round" created specification/proposals/gspec/v2/prop-a-example.md
+./sdais.sh --log-step <run-id> "3 write round" completed
+```
+
+Logs use tab-separated timestamp/event/`key=value` fields with escaped
+backslashes, tabs, and newlines. They contain metadata and paths, not prompts,
+transcripts, or file contents. Logs survive updates. Step records are
+agent-reported; the launcher records session status independently. A zero
+exit code is not proof of successful verification. A run with no finish
+record may have been terminated uncatchably.
+
+Use a CLI capable of executing shell commands for complete step logging.
+Agents must report logging failures and stop rather than silently proceeding.
+Runs started outside the launcher have no protocol context.
+
 ---
 
 ## The Human Loop — SDAIS-G (Greenfield)
@@ -188,14 +252,14 @@ You write specifications. AI writes code. The loop looks like this:
 
 **Phase 0 — Draft (optional)**
 
-If you find it easier to start with free-form prose, write your ideas into `sdais/gspec/v1/` (any filename, any format) and run the **RequirementsEngineer**. Each run writes its open questions and at least three **Solution Proposals** answering all of them — one recommended, one alternative, and one for your own answers — to `sdais/proposals/gspec/v<R>/`; you accept exactly one and re-run, and the agent applies it to a new prose snapshot. The loop repeats until the spec is clean, then the agent generates `sdais/rsf/v1/` for you with a `**Source:**` traceability field and the smallest applicable `**Libraries:**` set on every adopting item. Skip this phase if you prefer to author RSF items directly.
+If you find it easier to start with free-form prose, write your ideas into `specification/gspec/v1/` (any filename, any format) and run the **RequirementsEngineer**. Each run writes its open questions and at least three **Solution Proposals** answering all of them — one recommended, one alternative, and one for your own answers — to `specification/proposals/gspec/v<R>/`; you accept exactly one and re-run, and the agent applies it to a new prose snapshot. The loop repeats until the spec is clean, then the agent generates `specification/rsf/v1/` for you with a `**Source:**` traceability field and the smallest applicable `**Libraries:**` set on every adopting item. Skip this phase if you prefer to author RSF items directly.
 
 **Phase 1 — Specify**
 
-1. Author or review requirement files (FR, NFR, C, E, AC) in `sdais/rsf/v1/` using the installed templates.
-2. Run the **SemanticAuditor** — it reads your requirements, records findings for anything ambiguous, incomplete, or contradictory in `sdais/proposals/rsf/v<R>/report.md`, and writes at least three **RSF Solution Proposals**: one recommended, one alternative, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises (weakened bounds, dropped requirements).
+1. Author or review requirement files (FR, NFR, C, E, AC) in `specification/rsf/v1/` using the installed templates.
+2. Run the **SemanticAuditor** — it reads your requirements, records findings for anything ambiguous, incomplete, or contradictory in `specification/proposals/rsf/v<R>/report.md`, and writes at least three **RSF Solution Proposals**: one recommended, one alternative, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises (weakened bounds, dropped requirements).
 3. Accept exactly one proposal (`**Status:** Accepted`) and re-run the SemanticAuditor; it applies the proposal as a new RSF version and audits again. Accepting none or several yields new alternatives.
-4. If you have environment items (`E-`), run the **Grounder** to verify they exist in your infrastructure. Unconfirmed elements get the same treatment: a round in `sdais/proposals/env/v<R>/` with Solution Proposals (fix, drop, or provision the element), of which you accept one.
+4. If you have environment items (`E-`), run the **Grounder** to verify they exist in your infrastructure. Unconfirmed elements get the same treatment: a round in `specification/proposals/env/v<R>/` with Solution Proposals (fix, drop, or provision the element), of which you accept one.
 5. Optionally run the **Architect** to produce the architecture document set and ADRs before any code is written.
 
 Repeat phases 1–5 until all findings are resolved. That cleared RSF is your contract with the AI.
@@ -203,7 +267,7 @@ Repeat phases 1–5 until all findings are resolved. That cleared RSF is your co
 **Phase 2 — Synthesise**
 
 6. Run the **Generator** — it reads the cleared RSF and synthesises a complete, annotated implementation and its test suite under `implementation/`.
-7. Run the **Reviewer** — it builds the code, runs all tests, checks every annotated unit against the RSF, checks test coverage, and performs the security audit. Findings go to `sdais/proposals/impl/v<R>/report.md` together with at least four **implementation Solution Proposals**: one recommended, two alternatives, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises.
+7. Run the **Reviewer** — it builds the code, runs all tests, checks every annotated unit against the RSF, checks test coverage, and performs the security audit. Findings go to `specification/proposals/impl/v<R>/report.md` together with at least four **implementation Solution Proposals**: one recommended, two alternatives, and one for your own solution. Each proposal resolves all findings coherently and documents its impact and compromises.
 8. Accept exactly one proposal (`**Status:** Accepted`) and run the **Refiner** — it applies the proposal to code and tests.
 9. Return to step 7. Repeat until the Reviewer reports `Cleared`. Findings that need a requirement change are escalated back to the RSF.
 
@@ -219,7 +283,7 @@ You have an existing codebase. You want to migrate it, modularise it, or bring i
 
 **Phase 0 — Draft (optional)**
 
-If you find it easier to start with free-form prose, write your ideas about the existing system and desired changes into `sdais/tspec/v1/` and run the **TransformationEngineer**. It works in the same proposal rounds, written to `sdais/proposals/tspec/v<R>/`. The loop repeats until the spec is clean, then the agent generates TRS items in `sdais/trs/v1/` and draft CDF files in `sdais/cdf/v1/`. Skip this phase if you prefer to author TRS items and CDF files directly.
+If you find it easier to start with free-form prose, write your ideas about the existing system and desired changes into `specification/tspec/v1/` and run the **TransformationEngineer**. It works in the same proposal rounds, written to `specification/proposals/tspec/v<R>/`. The loop repeats until the spec is clean, then the agent generates TRS items in `specification/trs/v1/` and draft CDF files in `specification/cdf/v1/`. Skip this phase if you prefer to author TRS items and CDF files directly.
 
 1. Write hypothesis files (TRS) capturing what you believe the system does.
 2. Run the **Analyzer** — it reads the codebase, adds annotation blocks to every unit, derives formal RSF items from observed behaviour, and opens findings for anything unclear.
@@ -232,7 +296,7 @@ If you find it easier to start with free-form prose, write your ideas about the 
 
 ## Developer Automation
 
-Repository-maintenance commands live under `scripts/` and are not included in
+Repository-maintenance commands live under `sdais/scripts/` and are not included in
 the SDAIS distribution archive:
 
 ```sh
@@ -252,9 +316,10 @@ preservation, and writes the result under `dist/` with its SHA-256 checksum. It
 refuses to overwrite an existing archive; use `make release-force` explicitly
 when rebuilding the same version.
 
-The generated `dist/` directory is ignored by git. Release archives contain
-only the user-facing distribution files; `scripts/`, `tests/`, `dist/`, and
-project-specific libraries are excluded.
+The generated `dist/` directory is ignored by git. Release archives include
+the complete `sdais/` application, documentation, examples, and root entry
+points. Live project specifications, implementation results, logs, and `dist/`
+are excluded; example specifications and universal templates are included.
 
 ---
 
@@ -267,11 +332,16 @@ project-specific libraries are excluded.
 | `update.sh` | Upgrades an existing project's scaffold |
 | `sdais.sh` | Launcher — runs any agent role with a chosen tool and model |
 | `Makefile` | Convenience entry points for checks and release automation |
-| `scripts/` | Developer-only checking, release building, and archive verification |
-| `tests/` | Repository regression tests; not included in releases |
+| `sdais/agents/` | Agent role prompts |
+| `sdais/scripts/` | Application implementation and release/check tooling |
+| `sdais/tests/` | Application regression tests, included in releases |
 | `dist/` | Ignored output directory for generated release archives |
-| `scaffold/` | Prompt files and templates installed by `install` |
-| `sdais/library/` (installed projects) | Project-owned, immutable versioned reference contracts; never bundled with project-specific content |
+| `sdais/scaffold/` | AGENTS and universal specification/implementation templates |
+| `specification/` (installed projects) | Project specification artefacts and proposal history |
+| `implementation/` (installed projects) | Complete implementation result |
+| `log/` (installed projects) | Timestamped agent protocols and original migration backups |
+| `examples/` | Self-contained example specifications and bootstrap tooling |
+| `specification/library/` (installed projects) | Project-owned, immutable versioned reference contracts; never bundled with project-specific content |
 | `sdais-vX.Y.Z.tgz` | Complete distribution archive; unpack before running `install.sh` or `update.sh` |
 | `docs/INTRODUCTION.md` | Concepts, motivation, agent roles, and prompt reference |
 | `docs/GREENFIELD.md` | Detailed greenfield workflow with process diagram |

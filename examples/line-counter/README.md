@@ -1,11 +1,15 @@
 # Fixture — CSV line counter
 
 A deliberately small SDAIS-G project for evaluating the workflow and the prompt
-notation. Not part of the scaffold; nothing here ships into user projects.
+notation. It ships under `examples/`, not as part of the universal scaffold or
+the live project specification.
 
-`sdais/gspec/v1/idea.md` is loose prose chosen to exercise every RSF item type,
+`specification/gspec/v1/idea.md` is loose prose chosen to exercise every RSF item type,
 both RequirementsEngineer modes, and scoped adoption of the small CSV contract
-in `sdais/library/csv-records/v1/format.md`:
+in `specification/library/csv-records/v1/format.md`:
+
+Bare specification paths below are relative to `specification/` in the
+bootstrapped project.
 
 | Prose                                    | Should become                        |
 |------------------------------------------|--------------------------------------|
@@ -96,7 +100,7 @@ Third run, after accepting one proposal:
 - the `SDAIS_DEMO_INPUT` item is an `e-` file and carries `**Verified:** Pending`
 - every item has a `**Source:**` line pointing back into `gspec/`
 - only items whose behavior depends on the CSV format carry
-  `**Libraries:** sdais/library/csv-records/v1/format.md`
+  `**Libraries:** specification/library/csv-records/v1/format.md`
 - no standalone RSF item is derived from the library text itself
 
 Generator:

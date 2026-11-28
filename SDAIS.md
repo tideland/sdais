@@ -67,43 +67,42 @@ Pin the model version used for each agent in your project's `AGENTS.md` or equiv
 
 ### Agent Output Storage
 
-Specification and workflow outputs are files on disk within the `sdais/` tree.
+Specification and workflow outputs are files on disk within `specification/`.
 Agent-managed product artefacts are files on disk within the active
 implementation root. No agent output is authoritative unless written to a
-file and committed to version control. The `sdais/` tree, the implementation
-workspace, and git history together form the complete audit trail. External
+file and committed to version control. Specifications, the implementation
+workspace, logs, and git history together form the complete audit trail. External
 execution logs (API transcripts, tool call records) are supplementary and may
-be stored in `sdais/logs/` if retention is required; they are never read by any
+be stored in `log/` if retention is required; they are never read by any
 agent.
 
 ---
 
 ## Directory Structure
 
-Every SDAIS project places all specification and workflow artefacts under an
-`sdais/` directory at the project root. The `AGENTS.md` file lives at the
-project root as usual. Fresh projects place the complete agent-managed product
-workspace under `implementation/`.
+Every SDAIS project separates the application (`sdais/`), specifications
+(`specification/`), implementation results (`implementation/`), and protocols
+(`log/`). Examples and documentation remain under `examples/` and `docs/`.
+The root entry points, `SDAIS.md`, and `AGENTS.md` remain at the project root.
+The application contains no live project specifications or generated results.
 
 ```
 <project-root>/
 ├── AGENTS.md
-├── implementation/          ← agent-managed product workspace
-│   ├── .sdais-root          ← zero-byte managed-root activation marker
+├── SDAIS.md                  ← canonical methodology
+├── install.sh, update.sh, sdais.sh, Makefile, ...
+├── sdais/                    ← application only
+│   ├── agents/              ← role prompts, refreshed by update
+│   ├── scaffold/            ← universal project templates
+│   ├── scripts/             ← application implementation and tooling
+│   └── tests/               ← application regression tests
+├── implementation/           ← agent-managed product workspace
+│   ├── .sdais-root           ← zero-byte managed-root activation marker
 │   └── <language-native project tree>
-└── sdais/
-    ├── SDAIS.md              ← paradigm specification (distribution file)
-    ├── prompts/              ← installed by install; refreshed by update
-    │   ├── requirements-engineer.md
-    │   ├── transformation-engineer.md
-    │   ├── semantic-auditor.md
-    │   ├── grounder.md
-    │   ├── architect.md
-    │   ├── generator.md
-    │   ├── reviewer.md
-    │   ├── refiner.md
-    │   ├── analyzer.md
-    │   └── transformation.md
+├── log/                      ← timestamped protocols and migration backups
+├── examples/
+├── docs/
+└── specification/
     ├── library/              ← project-owned, versioned reference contracts
     │   └── <library-id>/
     │       └── v<N>/         ← immutable version; one or more UTF-8 text files
@@ -166,7 +165,7 @@ workspace under `implementation/`.
     │   │   └── ...
     │   └── v2/
     │       └── ...
-    ├── cdf/
+    └── cdf/
     │   ├── v1/
     │   │   ├── lang-0001-<short-description>.md
     │   │   └── ...
@@ -175,6 +174,10 @@ workspace under `implementation/`.
 ```
 
 **Version directory semantics:**
+
+Bare specification paths in the following rules and role prompts are relative
+to `specification/`. Canonical metadata fields and reported artefact paths
+are project-root-relative, for example `specification/rsf/v1/fr-0001-api.md`.
 
 - Each `gspec/v<N>/` directory is an immutable, complete prose snapshot. The human writes `gspec/v1/`; the RequirementsEngineer writes `gspec/v<N+1>/` only when it applies the proposal the human accepted in `proposals/gspec/` or the answers of an interview round. Interview answers go into `environment.md` (see [Environment Interview](#environment-interview)). Spec files contain prose only. The highest version whose round reports `Cleared` is the clean spec used for RSF generation.
 - Each `tspec/v<N>/` directory follows the same rules for the TransformationEngineer, with its rounds in `proposals/tspec/`; the highest clean version is used for TRS and CDF generation.
@@ -186,8 +189,25 @@ workspace under `implementation/`.
 - Each `proposals/impl/v<R>/` directory is one Reviewer round: `report.md` with the build and test results, all findings, open escalations, and Result (`Cleared`, `Findings`, `Blocked`, or `Applied` after the Refiner applied the accepted proposal), plus IMP proposals. See Implementation Review Loop.
 - Each `adf/v<R>/` directory is the applied ADF set for round R: five core documents (all Status=Approved) and ADRs (all Status=Accepted) under `decisions/`. R matches the `proposals/adf/v<R>/` round whose accepted proposal was applied; previous rounds are preserved as history. The five core filenames carry `adf-01-` through `adf-05-` prefixes so lexical order matches reading order. The directory is absent if the Architect step was skipped. Every file is UTF-8 Markdown.
 - Each `library/<library-id>/v<N>/` directory is a published version of a project-owned reference library. Published version directories are immutable; amendments create `v<N+1>/`. The entire `library/` directory may be absent or empty when no requirement uses it.
-- The distribution is `sdais-vX.Y.Z.tgz`. It contains `SDAIS.md`, `README.md`, `CHANGELOG.md`, `LICENSE`, `install.sh`, `update.sh`, `sdais.sh`, `docs/`, and `scaffold/`, and expands directly into the current directory. Create a project root, copy or download the archive into it, run `tar xzf sdais-vX.Y.Z.tgz`, then run `./install.sh <project-name>` once to scaffold the project. To upgrade, unpack the new archive in the existing project root and run `./update.sh --from <old-version>`. Run `./sdais.sh <tool> <model> <role>` to launch any agent.
-- The `prompts/` directory is installed by `install` and refreshed by `update`.
+- The distribution is `sdais-vX.Y.Z.tgz`. It contains the complete `sdais/` application, root entry points and methodology, `Makefile`, `docs/`, and `examples/`, and expands directly into the current directory. Live project specifications, implementation results, and logs are not bundled. Create a project root, unpack the archive there, then run `./install.sh <project-name>`. To upgrade, unpack the new archive in the existing project root and run `./update.sh --from <old-version>`. Run `./sdais.sh <tool> <model> <role>` to launch any agent.
+- The `sdais/agents/` directory is installed by `install.sh` and refreshed by `update.sh`.
+
+### Layout Migration
+
+This is a breaking directory-layout change. `update.sh` moves old
+`sdais/gspec/`, `tspec/`, `rsf/`, `trs/`, `cdf/`, `adf/`, `library/`,
+`proposals/`, and deprecated `rar/` into `specification/`. Old `sdais/props/`
+maps to `specification/proposals/`; old `sdais/logs/` maps to `log/`.
+Legacy prompts become `sdais/agents/`, including custom agents.
+
+All destination conflicts are checked before moving project files. Migration
+never merges conflicting old/new directories. Original specifications,
+instructions, and the old methodology are backed up under `log/migrations/`
+with a timestamped migration protocol. Old project-relative paths are rewritten
+in specification text and custom instructions; original immutable versions
+remain in the backup. Binary files and historical log contents are preserved.
+Implementation sources and activation markers are untouched. Subsequent updates
+do not repeat migration or rewrite project content.
 
 ### Implementation Root
 
@@ -235,18 +255,18 @@ and transformation stop rather than silently writing outside the root.
 
 A **library artifact** is human-authored, local, versioned reference material that defines a reusable contract, language, protocol, schema, notation, design system, or interface. It is not requirement prose. Its existence never creates an FR, NFR, C, E, or AC, and agents do not load every library into global context.
 
-The canonical layout is `sdais/library/<library-id>/v<N>/<reference-file>`, where `<library-id>` is stable lower-case kebab-case, `v<N>` is an explicit positive integer version, and reference files are UTF-8 text suitable for humans and agents. A published version is immutable. Remote contracts needed for reproducibility must first be captured as a local, reviewed snapshot; agents never fetch live definitions.
+The canonical layout is `specification/library/<library-id>/v<N>/<reference-file>`, where `<library-id>` is stable lower-case kebab-case, `v<N>` is an explicit positive integer version, and reference files are UTF-8 text suitable for humans and agents. A published version is immutable. Remote contracts needed for reproducibility must first be captured as a local, reviewed snapshot; agents never fetch live definitions.
 
 A requirement adopts a library only through an explicit `**Libraries:**` header. Each comma-separated entry is a project-root-relative path naming a concrete file, optionally followed by a Markdown heading anchor:
 
 ```markdown
-- **Source:** sdais/gspec/v3/ui.md
-- **Libraries:** sdais/library/tds/v1/tds.md#8-workspace-and-coordinates
+- **Source:** specification/gspec/v3/ui.md
+- **Libraries:** specification/library/tds/v1/tds.md#8-workspace-and-coordinates
 ```
 
 `Source` records provenance; `Libraries` records normative supporting contracts. They are never interchangeable. When `Source` exists, `Libraries` immediately follows it; otherwise it follows `Last modified`. The field is omitted when an item adopts no library. Unchanged items without it remain valid.
 
-A valid pinned reference stays under `sdais/library/<library-id>/v<N>/`, contains an exact positive version and concrete filename, and resolves to an existing readable file and optional heading. URLs, absolute paths, floating `latest` aliases, unversioned or directory-only paths, path traversal, and references outside `sdais/library/` are invalid. Local relative links inside a library may resolve only within the same version directory unless the link target is itself a valid pinned library reference. Agents read only the files reachable from active adopted references, retain those files as their own source of truth, and link to rather than copy large portions into RSF, ADF, annotations, code comments, or findings. Short paths such as `library/tds/v1/tds.md` are interpreted relative to `sdais/`; canonical fields use the full project-root-relative form.
+A valid pinned reference stays under `specification/library/<library-id>/v<N>/`, contains an exact positive version and concrete filename, and resolves to an existing readable file and optional heading. URLs, absolute paths, floating `latest` aliases, unversioned or directory-only paths, path traversal, and references outside `specification/library/` are invalid. Local relative links inside a library may resolve only within the same version directory unless the link target is itself a valid pinned library reference. Agents read only the files reachable from active adopted references, retain those files as their own source of truth, and link to rather than copy large portions into RSF, ADF, annotations, code comments, or findings. Short paths such as `library/tds/v1/tds.md` are interpreted relative to `specification/`; canonical fields use the full project-root-relative form.
 
 **File naming — why no date in the filename:**
 Earlier versions of SDAIS embedded the authoring date in filenames (e.g. `rsf-myproject-v1-2026-04-21.md`) to timestamp versions without relying on version control. In the current structure each file carries its date in its header metadata, and git history is the authoritative timeline. Dates do not appear in filenames.
@@ -257,25 +277,25 @@ Earlier versions of SDAIS embedded the authoring date in filenames (e.g. `rsf-my
 
 ```mermaid
 flowchart TD
-    P["Human: loose prose<br/>sdais/gspec/v1/<br/>any filenames, any format"] --> EI{"Environment<br/>dimensions open?"}
-    EI -- yes --> IV["AI: RequirementsEngineer<br/>interview round sdais/proposals/gspec/vR/<br/>interview.md form"]
+    P["Human: loose prose<br/>specification/gspec/v1/<br/>any filenames, any format"] --> EI{"Environment<br/>dimensions open?"}
+    EI -- yes --> IV["AI: RequirementsEngineer<br/>interview round specification/proposals/gspec/vR/<br/>interview.md form"]
     IV --> IH["Human fills in the form<br/>Status: Answered (ask more)<br/>or Delegated (It's your part, AI.)"]
     IH -- "re-run: writes gspec/vN+1/environment.md" --> EI
-    EI -- "no, or Delegated" --> RE1["AI: RequirementsEngineer<br/>round sdais/proposals/gspec/vR/<br/>questions + at least three GSPs"]
+    EI -- "no, or Delegated" --> RE1["AI: RequirementsEngineer<br/>round specification/proposals/gspec/vR/<br/>questions + at least three GSPs"]
     RE1 --> Q{"Open questions?"}
     Q -- yes --> QA["Human accepts exactly one GSP<br/>re-run applies it to gspec/vN+1/"]
     QA --> RE1
-    Q -- "no (spec clean)" --> RE2["AI: RequirementsEngineer<br/>RSF Generation mode<br/>writes sdais/rsf/v1/ with Source<br/>and applicable Libraries fields"]
+    Q -- "no (spec clean)" --> RE2["AI: RequirementsEngineer<br/>RSF Generation mode<br/>writes specification/rsf/v1/ with Source<br/>and applicable Libraries fields"]
     RE2 --> HR["Human reviews rsf/v1/<br/>amends, adds, or deletes"]
     HR --> RSF
-    LIB[("sdais/library/id/vN<br/>adopted pinned files")] -.-> RSF
-    RSF["Human: Requirements Specification (RSF)<br/>FR · NFR · C · E · AC"] --> SA["AI: SemanticAuditor<br/>audit round sdais/proposals/rsf/vR/<br/>libraries, ambiguity, contradictions, infeasibility"]
+    LIB[("specification/library/id/vN<br/>adopted pinned files")] -.-> RSF
+    RSF["Human: Requirements Specification (RSF)<br/>FR · NFR · C · E · AC"] --> SA["AI: SemanticAuditor<br/>audit round specification/proposals/rsf/vR/<br/>libraries, ambiguity, contradictions, infeasibility"]
     SA --> F{"Findings?"}
     F -- yes --> RSP["AI: at least three RSF Solution Proposals (RSP)<br/>Recommended · Alternative · Own<br/>Status: Draft"]
     RSP --> ACC["Human accepts exactly one RSP<br/>may edit it or write Notes"]
     ACC -- "re-run: applies accepted RSP to rsf/vN+1/,<br/>or rejects the round if zero or several accepted" --> SA
     F -- "no (Cleared)" --> E{"Active E- items?"}
-    E -- yes --> G["AI: Grounder<br/>round sdais/proposals/env/vR/<br/>verifies E- items against real infrastructure"]
+    E -- yes --> G["AI: Grounder<br/>round specification/proposals/env/vR/<br/>verifies E- items against real infrastructure"]
     G --> GU{"ENV-UNRESOLVABLE<br/>findings?"}
     GU -- yes --> GE["Human accepts exactly one ESP<br/>re-run applies it to rsf/vN+1/"]
     GE --> G
@@ -287,7 +307,7 @@ flowchart TD
     AFIN --> GEN
     AFIN -- "ADF needs revision<br/>re-run → propose v<R+1>" --> A
     AR -- no --> GEN
-    GEN["AI: Generator<br/>writes implementation/ code + tests<br/>with ANN blocks"] --> REV["AI: Reviewer<br/>round sdais/proposals/impl/vR/<br/>build, tests, specs, contracts, security"]
+    GEN["AI: Generator<br/>writes implementation/ code + tests<br/>with ANN blocks"] --> REV["AI: Reviewer<br/>round specification/proposals/impl/vR/<br/>build, tests, specs, contracts, security"]
     REV --> V{"Findings?"}
     V -- yes --> IMP["AI: at least three implementation proposals (IMP)<br/>Recommended · 2 Alternatives · Own<br/>Status: Draft"]
     IMP --> IACC["Human accepts exactly one IMP"]
@@ -305,7 +325,7 @@ RSF amendments increment the version and restart the loop from the semantic
 audit. The prior annotated implementation workspace is not discarded — it
 becomes input context for the next generation pass.
 
-Human prose or directly authored RSF may explicitly adopt a pinned file under `sdais/library/`. The RequirementsEngineer preserves the smallest applicable reference set on generated items; the SemanticAuditor resolves each reference and audits the composed contract. Architect, Generator, Reviewer, and Refiner then read those same pinned files. Library existence alone adds no context and produces no requirement.
+Human prose or directly authored RSF may explicitly adopt a pinned file under `specification/library/`. The RequirementsEngineer preserves the smallest applicable reference set on generated items; the SemanticAuditor resolves each reference and audits the composed contract. Architect, Generator, Reviewer, and Refiner then read those same pinned files. Library existence alone adds no context and produces no requirement.
 
 For SDAIS-T (transformation of existing systems), the lifecycle starts at the
 SDAIS-T section (see below) and joins the standard SDAIS-G lifecycle at the
@@ -319,15 +339,17 @@ input to Generator gap-filling and the standard review loop.
 
 ### Step −1 — Initialise the Project
 
-Before authoring any RSF items, run `install` from the project root to scaffold the `sdais/` directory tree:
+Before authoring any RSF items, run `install.sh` from the project root to
+install the application and initialize the separated project workspaces:
 
 ```
-./install <project-name>
+./install.sh <project-name>
 ```
 
-This copies `SDAIS.md` to `sdais/SDAIS.md`, installs all prompt files into
-`sdais/prompts/`, installs all `*-0000-template.md` files, creates an empty
-project-owned `sdais/library/`, creates
+This keeps the canonical methodology at root-level `SDAIS.md`, installs role
+prompts into `sdais/agents/`, installs universal templates from
+`sdais/scaffold/specification/` into `specification/`, creates an empty
+project-owned `specification/library/` and `log/`, creates
 `implementation/.sdais-root` to activate managed-root mode, and writes
 `AGENTS.md` at the project root with the project name substituted. No
 project-specific library content ships in the scaffold.
@@ -345,29 +367,31 @@ For a direct launch, for example: `./sdais.sh claude claude-opus-5-5 SemanticAud
 
 ### Step −1b — Update Scaffolding to a New SDAIS Version
 
-When upgrading to a new SDAIS version, replace `SDAIS.md`, `install`, and `update` (and the tgz or `scaffold/` directory) with the new release, then run from the project root:
+When upgrading, unpack the new distribution in the project root, then run:
 
 ```
-./update --from <old-version>
+./update.sh --from <old-version>
 ```
 
-`update` replaces all scaffold files while leaving all project content untouched.
+`update.sh` refreshes application files and managed templates. The first
+layout migration moves and rewrites old specification paths with original
+backups; subsequent updates preserve project content unchanged.
 
 **What is scaffolding vs. project content:**
 
 | Refreshed by update | Left untouched |
 |---|---|
-| `AGENTS.md` (Custom Agents Extension preserved) | `sdais/gspec/v*/*.md` |
-| All files in `sdais/prompts/` | `sdais/tspec/v*/*.md` |
-| All `*-0000-template.md` files | `sdais/rsf/v*/fr-NNNN-*.md` (NNNN ≥ 0001) |
-| `sdais/SDAIS.md` | `sdais/rsf/v*/nfr-NNNN-*.md` (NNNN ≥ 0001) |
-| | `sdais/rsf/v*/c-NNNN-*.md` (NNNN ≥ 0001) |
-| | `sdais/rsf/v*/e-NNNN-*.md` (NNNN ≥ 0001) |
-| | `sdais/rsf/v*/ac-NNNN-*.md` (NNNN ≥ 0001) |
-| | `sdais/trs/v*/*.md` |
-| | `sdais/cdf/v*/*.md` |
-| | `sdais/adf/v*/*.md` |
-| | `sdais/library/**` (all project-owned versions and files) |
+| `AGENTS.md` (Custom Agents Extension preserved) | `specification/gspec/v*/*.md` |
+| All files in `sdais/agents/` | `specification/tspec/v*/*.md` |
+| All `*-0000-template.md` files | `specification/rsf/v*/fr-NNNN-*.md` (NNNN ≥ 0001) |
+| `SDAIS.md` | `specification/rsf/v*/nfr-NNNN-*.md` (NNNN ≥ 0001) |
+| | `specification/rsf/v*/c-NNNN-*.md` (NNNN ≥ 0001) |
+| | `specification/rsf/v*/e-NNNN-*.md` (NNNN ≥ 0001) |
+| | `specification/rsf/v*/ac-NNNN-*.md` (NNNN ≥ 0001) |
+| | `specification/trs/v*/*.md` |
+| | `specification/cdf/v*/*.md` |
+| | `specification/adf/v*/*.md` |
+| | `specification/library/**` (all project-owned versions and files) |
 | | `implementation/**` (including `.sdais-root`) |
 | | All legacy source code outside `implementation/` |
 
@@ -385,15 +409,15 @@ requirements from scratch.
 
 #### Step 0.1 — Write initial specification prose
 
-Create `sdais/gspec/v1/` and write one or more files describing what the system
+Create `specification/gspec/v1/` and write one or more files describing what the system
 should do. No filename convention or structure is required — bullet points,
 paragraphs, conversation fragments, or any other form are all accepted.
 
 #### Step 0.2 — Run the RequirementsEngineer
 
 Run the RequirementsEngineer from the project root with the prompt from
-`sdais/prompts/requirements-engineer.md`. Each run is one **round** written to
-`sdais/proposals/gspec/v<R>/`.
+`sdais/agents/requirements-engineer.md`. Each run is one **round** written to
+`specification/proposals/gspec/v<R>/`.
 
 The first rounds are **interview rounds** about the environment (see
 [Environment Interview](#environment-interview)). Customers rarely write down
@@ -404,7 +428,7 @@ catalogue of environment dimensions and asks about every open one in
 its `**Status:**`:
 
 - `Answered`: the next run writes your answers into `environment.md` in a new
-  snapshot `sdais/gspec/v<N+1>/` and asks follow-up questions about anything
+  snapshot `specification/gspec/v<N+1>/` and asks follow-up questions about anything
   still open.
 - `Delegated` ("It's your part, AI."): the next run writes your answers,
   decides every question still open on its own, lists those decisions at the
@@ -433,7 +457,7 @@ written into them. Interview answers and AI decisions in `environment.md` are
 binding, just like accepted answers.
 
 The agent also recognizes explicit pinned references such as
-`sdais/library/tds/v1/tds.md`. It reads a referenced file to understand its
+`specification/library/tds/v1/tds.md`. It reads a referenced file to understand its
 defined terms, preserves the reference and its scope through later prose
 versions, and asks a question when a library is named informally, lacks an
 exact version or file, or has unclear adoption scope. A library file is never
@@ -447,7 +471,7 @@ use your own answers, complete `prop-own.md`, replacing every
 under `## Notes`.
 
 Re-run the RequirementsEngineer. It applies the accepted proposal to a new
-snapshot `sdais/gspec/v<N+1>/`, marks it `Applied` and the other proposals
+snapshot `specification/gspec/v<N+1>/`, marks it `Applied` and the other proposals
 `Rejected`, and analyses the new version. Accepting none or more than one
 rejects the whole round and yields substantially different proposals. Answers
 and compromises of an applied proposal are binding and are not asked again.
@@ -461,7 +485,7 @@ without them.
 
 When a round reports `Result: Cleared` the RequirementsEngineer generates the
 RSF in the same run. It reads the clean spec files and writes one RSF
-item file per derived requirement into `sdais/rsf/v1/`. Each generated item
+item file per derived requirement into `specification/rsf/v1/`. Each generated item
 carries a `**Source:**` field listing the spec file(s) it was derived from and,
 when applicable, a `**Libraries:**` field containing only the pinned references
 that govern that item. From `environment.md` it derives `C-` items (target
@@ -472,7 +496,7 @@ deploys onto.
 
 #### Step 0.5 — Human review of generated RSF
 
-Review every item in `sdais/rsf/v1/`:
+Review every item in `specification/rsf/v1/`:
 
 - Amend wording that is technically correct but does not match your intent.
 - Delete items that are artefacts or duplicates.
@@ -482,13 +506,13 @@ Review every item in `sdais/rsf/v1/`:
 The `**Source:**` field is the audit trail linking each RSF item back to human
 intent. Do not delete it.
 
-When satisfied with `sdais/rsf/v1/`, proceed to Step 1 to refine the items, or directly to Step 2 to audit them.
+When satisfied with `specification/rsf/v1/`, proceed to Step 1 to refine the items, or directly to Step 2 to audit them.
 
 ---
 
 ### Step 1 — Requirements Specification (RSF)
 
-Each RSF item is one Markdown file in `sdais/rsf/v<N>/`. The prefix encodes the item type:
+Each RSF item is one Markdown file in `specification/rsf/v<N>/`. The prefix encodes the item type:
 
 | Prefix | Type |
 |---|---|
@@ -507,8 +531,8 @@ Each RSF item is one Markdown file in `sdais/rsf/v<N>/`. The prefix encodes the 
 - **Status:** Active
 - **Introduced:** v1 (2026-04-21)
 - **Last modified:** v1 (2026-04-21)
-- **Source:** sdais/gspec/v3/auth-requirements.md
-- **Libraries:** sdais/library/example-api/v2/openapi.yaml#paths
+- **Source:** specification/gspec/v3/auth-requirements.md
+- **Libraries:** specification/library/example-api/v2/openapi.yaml#paths
 
 ## Requirement
 
@@ -538,7 +562,7 @@ Environment (`E-`) items carry an additional field set by the Grounder:
 - **Status:** Active
 - **Introduced:** v1 (2026-04-21)
 - **Last modified:** v1 (2026-04-21)
-- **Libraries:** sdais/library/deployment-schema/v1/environment.md
+- **Libraries:** specification/library/deployment-schema/v1/environment.md
 - **Verified:** Pending
 
 ## Requirement
@@ -559,11 +583,11 @@ Related: [FR-NNNN]
 
 ### Step 2 — Semantic Audit Loop
 
-Before any code is generated the RSF must pass a semantic audit. The SemanticAuditor never edits an existing RSF version. Each run is one **audit round** written to `sdais/proposals/rsf/v<R>/` (see [Solution Proposals](#solution-proposals)). Instead of asking the human to resolve every finding separately, which tends to produce ever more detailed follow-up questions, the auditor proposes complete solutions for the RSF as a whole: **RSF Solution Proposals (RSP)**. The human accepts exactly one of them, and the auditor applies it verbatim in the next round.
+Before any code is generated the RSF must pass a semantic audit. The SemanticAuditor never edits an existing RSF version. Each run is one **audit round** written to `specification/proposals/rsf/v<R>/` (see [Solution Proposals](#solution-proposals)). Instead of asking the human to resolve every finding separately, which tends to produce ever more detailed follow-up questions, the auditor proposes complete solutions for the RSF as a whole: **RSF Solution Proposals (RSP)**. The human accepts exactly one of them, and the auditor applies it verbatim in the next round.
 
 #### Step 2.1 — Run the SemanticAuditor
 
-Run the `SemanticAuditor` from the project root. Use the prompt from `sdais/prompts/semantic-auditor.md`. In each round the agent:
+Run the `SemanticAuditor` from the project root. Use the prompt from `sdais/agents/semantic-auditor.md`. In each round the agent:
 
 1. **Settles the previous round.** If the previous round has exactly one proposal with `**Status:** Accepted`, it writes that proposal's changes into `rsf/v<N+1>/`, sets the proposal to `Applied`, and sets all other proposals of that round to `Rejected`. If no proposal or more than one proposal is Accepted, or the accepted proposal is incomplete, all proposals of that round become `Rejected` and the RSF stays unchanged.
 2. **Audits** the active RSF and its adopted libraries.
@@ -616,9 +640,9 @@ between adopted libraries, or between an AC and its library use
 
 ### Step 3 — Infrastructure Grounding (mandatory when `E-` items are present)
 
-Run the Grounder agent when any active `E-` item exists in the cleared RSF. Use the prompt from `sdais/prompts/grounder.md`.
+Run the Grounder agent when any active `E-` item exists in the cleared RSF. Use the prompt from `sdais/agents/grounder.md`.
 
-The Grounder reads every `E-` item and attempts to confirm that each named infrastructure element (database, service endpoint, message queue, file path, API, etc.) exists and matches the item description. For each confirmed element it sets `**Verified:** true` in place. Each run is one grounding **round** written to `sdais/proposals/env/v<R>/` (see [Solution Proposals](#solution-proposals)):
+The Grounder reads every `E-` item and attempts to confirm that each named infrastructure element (database, service endpoint, message queue, file path, API, etc.) exists and matches the item description. For each confirmed element it sets `**Verified:** true` in place. Each run is one grounding **round** written to `specification/proposals/env/v<R>/` (see [Solution Proposals](#solution-proposals)):
 
 - `report.md` lists the confirmed elements and one `ENV-UNRESOLVABLE` finding per element that could not be confirmed, including what was observed instead.
 - With findings, at least three **environment Solution Proposals (ESP)** with status `Draft`: Recommended, Alternative, and Own. Each resolves all findings coherently and documents its impact on dependent requirements and its compromises.
@@ -631,7 +655,7 @@ The Grounder reads every `E-` item and attempts to confirm that each named infra
 | **Drop** | The element does not and will not exist | `E-` item and every dependent item dropped or weakened in the same proposal; listed under Compromises |
 | **Provision** | The element is created by this project | No requirement change; recorded as a binding waiver and not verified again |
 
-Accept exactly one proposal and re-run the Grounder. It writes the changes to `sdais/rsf/v<N+1>/`, marks the proposal `Applied`, and verifies again. If the applied proposal changed anything other than `E-` items, re-run the SemanticAuditor on the new version first.
+Accept exactly one proposal and re-run the Grounder. It writes the changes to `specification/rsf/v<N+1>/`, marks the proposal `Applied`, and verifies again. If the applied proposal changed anything other than `E-` items, re-run the SemanticAuditor on the new version first.
 
 `E-` items with `**Verified:** Provisioned` are not verified. The
 Grounder lists them as provisioned, just like elements an applied
@@ -643,7 +667,7 @@ the SemanticAuditor remains responsible for reference validation.
 
 When a round reports `Result: Cleared`: proceed to Step 4 (optional) or Step 5.
 
-The full prompt is in `sdais/prompts/grounder.md`.
+The full prompt is in `sdais/agents/grounder.md`.
 
 ---
 
@@ -653,11 +677,11 @@ Step 4 is optional and skipped unless either of the following conditions holds:
 - The cleared RSF contains at least one `C-` item that explicitly requires design approval (i.e., its text calls for architectural sign-off before code is generated).
 - The human explicitly invokes the Architect.
 
-When Step 4 runs, provide all cleared RSF items and the library files reachable from their `**Libraries:**` fields to the Architect agent. Use the prompt from `sdais/prompts/architect.md`.
+When Step 4 runs, provide all cleared RSF items and the library files reachable from their `**Libraries:**` fields to the Architect agent. Use the prompt from `sdais/agents/architect.md`.
 
-The Architect uses the standard **Solution Proposal** mechanism shared with RequirementsEngineer, SemanticAuditor, and Grounder: it writes architecture proposals to `sdais/proposals/adf/v<R>/` and, when the human accepts one, applies it by writing the full ADF set to `sdais/adf/v<R>/`.
+The Architect uses the standard **Solution Proposal** mechanism shared with RequirementsEngineer, SemanticAuditor, and Grounder: it writes architecture proposals to `specification/proposals/adf/v<R>/` and, when the human accepts one, applies it by writing the full ADF set to `specification/adf/v<R>/`.
 
-The Architect reads all active RSF items plus their resolved library closures and produces an Architecture Definition File set (ADF) under `sdais/adf/v<R>/`. The set separates concerns so that architecture can be reviewed, linked, and evolved without rewriting one monolithic document. The Architect does not read or write source code and does not write `[ANN]` blocks.
+The Architect reads all active RSF items plus their resolved library closures and produces an Architecture Definition File set (ADF) under `specification/adf/v<R>/`. The set separates concerns so that architecture can be reviewed, linked, and evolved without rewriting one monolithic document. The Architect does not read or write source code and does not write `[ANN]` blocks.
 
 **ADF document set:**
 
@@ -722,23 +746,23 @@ architecture and integration contracts. Every component and interface names
 the pinned libraries it realizes. An ADF decision may not silently change a
 library-defined rule; any conflict returns to semantic audit.
 
-**Human review gate:** the Architect writes ADP proposals to `sdais/proposals/adf/v<R>/` (Status=Draft). The human reads them and either:
-- **Accepts** — sets Status=Accepted on exactly one ADP proposal and re-runs the Architect; the Architect (apply mode) writes `sdais/adf/v<R>/` with all core documents Approved and all ADRs Accepted, then proceed to Step 5. If the ADF needs a revision, re-run the Architect again — it starts a new proposal round automatically (v<R+1>).
+**Human review gate:** the Architect writes ADP proposals to `specification/proposals/adf/v<R>/` (Status=Draft). The human reads them and either:
+- **Accepts** — sets Status=Accepted on exactly one ADP proposal and re-runs the Architect; the Architect (apply mode) writes `specification/adf/v<R>/` with all core documents Approved and all ADRs Accepted, then proceed to Step 5. If the ADF needs a revision, re-run the Architect again — it starts a new proposal round automatically (v<R+1>).
 - **Wants a different direction** — fills in `prop-own.md` with the desired approach, sets its Status to Accepted, and re-runs; the Architect applies it as a custom direction. Previous rounds are preserved as history (v1, v2, v3, …).
 
-**Generator reads the ADF:** if the latest `sdais/adf/v<R>/` has all five core documents with `**Status:** Approved` and every ADR with `**Status:** Accepted`, the Generator reads that complete set as structural context before synthesising. An incomplete or unapproved set is not used. Human-authored RSF determines adoption and scope; RSF plus adopted libraries are the implementation contract, and ADF is subordinate structural guidance.
+**Generator reads the ADF:** if the latest `specification/adf/v<R>/` has all five core documents with `**Status:** Approved` and every ADR with `**Status:** Accepted`, the Generator reads that complete set as structural context before synthesising. An incomplete or unapproved set is not used. Human-authored RSF determines adoption and scope; RSF plus adopted libraries are the implementation contract, and ADF is subordinate structural guidance.
 
-The full prompt is in `sdais/prompts/architect.md`.
+The full prompt is in `sdais/agents/architect.md`.
 
 ---
 
 ### Step 5 — Instruct the Generator Agent
 
-Provide all active RSF item files and each item's resolved library closure to the Generator. Use the prompt from `sdais/prompts/generator.md`.
+Provide all active RSF item files and each item's resolved library closure to the Generator. Use the prompt from `sdais/agents/generator.md`.
 
-The full prompt is in `sdais/prompts/generator.md`. Summary of agent behaviour:
+The full prompt is in `sdais/agents/generator.md`. Summary of agent behaviour:
 reads all active RSF items and only their adopted library closures; reads the
-complete `sdais/adf/v<N>/` set as structural context if all core documents are
+complete `specification/adf/v<N>/` set as structural context if all core documents are
 Approved and all ADRs are Accepted; synthesises a complete implementation of
 the composed contract **and its complete test suite in the same pass** under
 the active implementation root; writes one `[ANN]` block per callable unit,
@@ -762,9 +786,9 @@ they verify in `(ORIGIN)`.
 
 Provide the annotated implementation and tests, all active RSF item files, and
 their resolved library closures to the Reviewer. Use the prompt from
-`sdais/prompts/reviewer.md`. The Reviewer needs shell execution.
+`sdais/agents/reviewer.md`. The Reviewer needs shell execution.
 
-Each run is one round under `sdais/proposals/impl/v<R>/`. The Reviewer builds the
+Each run is one round under `specification/proposals/impl/v<R>/`. The Reviewer builds the
 implementation, runs the standard static check and the complete test suite,
 checks every `[ANN]` block and every active RSF item, checks test coverage and
 test fidelity, and performs the security audit. It writes `report.md` with the
@@ -782,10 +806,10 @@ toolchain or run the Reviewer with a tool that can execute them.
 
 ### Step 7 — Accept one proposal and run the Refiner
 
-Read `sdais/proposals/impl/v<R>/`. Set `**Status:** Accepted` in exactly one
+Read `specification/proposals/impl/v<R>/`. Set `**Status:** Accepted` in exactly one
 proposal, optionally after editing it, or complete and accept `prop-own.md`.
 Write feedback under `## Notes` if needed. Then run the Refiner with the prompt
-from `sdais/prompts/refiner.md`.
+from `sdais/agents/refiner.md`.
 
 The Refiner implements every change of the accepted proposal exactly as
 written — code and tests — and nothing else, marks the proposal `Applied` and
@@ -840,7 +864,7 @@ Refiner consume. Legacy mode retains the earlier in-place handoff.
 
 ### SpecificationEngineer Archetype
 
-Both RequirementsEngineer and TransformationEngineer are instances of the SpecificationEngineer archetype: each accepts free-form prose, refines it through an iterative clarification loop, and produces formal SDAIS artefacts. RequirementsEngineer produces RSF items from `sdais/gspec/`; TransformationEngineer produces TRS items and CDF files from `sdais/tspec/`. Both start with the same environment interview (see [Environment Interview](#environment-interview)); the TransformationEngineer asks about the as-is and the to-be environment. The clarification protocol is identical: each run is a round under `sdais/proposals/gspec/` or `sdais/proposals/tspec/` with a report of open questions and at least three Solution Proposals answering all of them; the human accepts exactly one, and the next run applies it to a new prose snapshot. The output schema differs between the two agents.
+Both RequirementsEngineer and TransformationEngineer are instances of the SpecificationEngineer archetype: each accepts free-form prose, refines it through an iterative clarification loop, and produces formal SDAIS artefacts. RequirementsEngineer produces RSF items from `specification/gspec/`; TransformationEngineer produces TRS items and CDF files from `specification/tspec/`. Both start with the same environment interview (see [Environment Interview](#environment-interview)); the TransformationEngineer asks about the as-is and the to-be environment. The clarification protocol is identical: each run is a round under `specification/proposals/gspec/` or `specification/proposals/tspec/` with a report of open questions and at least three Solution Proposals answering all of them; the human accepts exactly one, and the next run applies it to a new prose snapshot. The output schema differs between the two agents.
 
 Both engineers recognize explicit pinned library references in the highest input
 version, read them for defined terms, preserve them through later prose
@@ -854,7 +878,7 @@ adoption triggers a clarification question.
 ```mermaid
 flowchart TD
     TS["Human: TRS<br/>fuzzy prior knowledge + transformation intent<br/>optional TransformationEngineer loop on tspec/"] --> AN["AI: Analyzer<br/>annotates existing code in place<br/>derives RSF v1, appends findings"]
-    LIB[("sdais/library/id/vN<br/>adopted pinned files")] -.-> TS
+    LIB[("specification/library/id/vN<br/>adopted pinned files")] -.-> TS
     AN --> SA["Semantic Audit Loop<br/>rounds in proposals/rsf/ with RSPs<br/>resolves libraries; audits composed contract"]
     SA --> CL["Cleared RSF + annotated existing code"]
     CL --> CDF["Human activates CDF(s)"]
@@ -881,23 +905,23 @@ This step is optional. If you prefer to author TRS items and CDF files directly,
 
 #### Step 0.1 — Write initial transformation prose
 
-Create `sdais/tspec/v1/` and write one or more files describing the existing system and the transformations you want to apply. No filename convention or structure is required.
+Create `specification/tspec/v1/` and write one or more files describing the existing system and the transformations you want to apply. No filename convention or structure is required.
 
 #### Step 0.2 — Run the TransformationEngineer
 
-Run the TransformationEngineer with the prompt from `sdais/prompts/transformation-engineer.md`. It works exactly like the RequirementsEngineer in Step 0 of SDAIS-G, writing its rounds to `sdais/proposals/tspec/v<R>/`. It also starts with environment interview rounds. Each dimension has an **as-is** part (the existing system) and a **to-be** part (the transformed target). The agent inspects build files, manifests, deployment descriptors, and configuration of the existing codebase and pre-ticks what they show, citing the path; you confirm or correct. `Answered` and `Delegated` work as in SDAIS-G and write `sdais/tspec/v<N+1>/environment.md`. AI-decided as-is values have no evidence and lead to `Low` confidence. Afterwards each clarification round writes a `report.md` with every question about passages that are ambiguous, use undefined terms, make tacit assumptions about legacy system behaviour, or state transformation goals without measurable targets, and at least three **tspec Solution Proposals (TSP)** — Recommended, Alternative, and Own — that answer all questions coherently. Answers about existing behaviour state their evidence (code path, configuration key, document) or are listed as assumptions under Compromises.
+Run the TransformationEngineer with the prompt from `sdais/agents/transformation-engineer.md`. It works exactly like the RequirementsEngineer in Step 0 of SDAIS-G, writing its rounds to `specification/proposals/tspec/v<R>/`. It also starts with environment interview rounds. Each dimension has an **as-is** part (the existing system) and a **to-be** part (the transformed target). The agent inspects build files, manifests, deployment descriptors, and configuration of the existing codebase and pre-ticks what they show, citing the path; you confirm or correct. `Answered` and `Delegated` work as in SDAIS-G and write `specification/tspec/v<N+1>/environment.md`. AI-decided as-is values have no evidence and lead to `Low` confidence. Afterwards each clarification round writes a `report.md` with every question about passages that are ambiguous, use undefined terms, make tacit assumptions about legacy system behaviour, or state transformation goals without measurable targets, and at least three **tspec Solution Proposals (TSP)** — Recommended, Alternative, and Own — that answer all questions coherently. Answers about existing behaviour state their evidence (code path, configuration key, document) or are listed as assumptions under Compromises.
 
 #### Step 0.3 — Accept one proposal
 
-Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`. Re-run the TransformationEngineer: it applies the proposal to a new snapshot `sdais/tspec/v<N+1>/` and analyses again. Accepting none or more than one yields new alternatives. Repeat until a round reports `Result: Cleared`.
+Set `**Status:** Accepted` in exactly one proposal, optionally after editing it, or complete and accept `prop-own.md`. Re-run the TransformationEngineer: it applies the proposal to a new snapshot `specification/tspec/v<N+1>/` and analyses again. Accepting none or more than one yields new alternatives. Repeat until a round reports `Result: Cleared`.
 
 #### Step 0.4 — Output Generation
 
-When a round reports `Result: Cleared` the TransformationEngineer generates its output in the same run. It writes TRS item files to `sdais/trs/v1/` and CDF files to `sdais/cdf/v1/`. Each TRS item carries a `**Confidence:**` field, derived from the evidence the applied proposals cited, and a `**Source:**` field. TRS and CDF headers carry `**Libraries:**` immediately after `Source` when they adopt a library. Each CDF carries `**Status:** Draft` — the human must change this to `Active` before running the Transformation agent.
+When a round reports `Result: Cleared` the TransformationEngineer generates its output in the same run. It writes TRS item files to `specification/trs/v1/` and CDF files to `specification/cdf/v1/`. Each TRS item carries a `**Confidence:**` field, derived from the evidence the applied proposals cited, and a `**Source:**` field. TRS and CDF headers carry `**Libraries:**` immediately after `Source` when they adopt a library. Each CDF carries `**Status:** Draft` — the human must change this to `Active` before running the Transformation agent.
 
 #### Step 0.5 — Human review of generated TRS and CDF files
 
-Review every item in `sdais/trs/v1/` and every file in `sdais/cdf/v1/`:
+Review every item in `specification/trs/v1/` and every file in `specification/cdf/v1/`:
 
 - Amend TRS item wording that does not match your understanding of the system.
 - Delete items that are artefacts or duplicates.
@@ -910,7 +934,7 @@ When satisfied, proceed to the Analyzer step.
 
 ### TRS — Transformation Specification
 
-Each TRS item is one Markdown file in `sdais/trs/v<N>/`. TRS items represent hypotheses about what the existing system does. They are input context for the Analyzer; they do not drive code generation directly.
+Each TRS item is one Markdown file in `specification/trs/v<N>/`. TRS items represent hypotheses about what the existing system does. They are input context for the Analyzer; they do not drive code generation directly.
 
 **File naming:** same scheme as RSF — `trs-fr-NNNN-<short-description>.md`, `trs-nfr-NNNN-<short-description>.md`, `trs-c-NNNN-<short-description>.md`.
 
@@ -923,8 +947,8 @@ Each TRS item is one Markdown file in `sdais/trs/v<N>/`. TRS items represent hyp
 - **Status:** Hypothesis
 - **Introduced:** v1 (2026-05-02)
 - **Confidence:** Medium
-- **Source:** sdais/tspec/v3/auth-system.md
-- **Libraries:** sdais/library/ldap-api/v1/protocol.md
+- **Source:** specification/tspec/v3/auth-system.md
+- **Libraries:** specification/library/ldap-api/v1/protocol.md
 
 ## Hypothesis
 
@@ -971,7 +995,7 @@ immediately follows `Source`, or `Affects` when `Source` is absent.
 
 ### CDF — Change Definition File
 
-Each CDF in `sdais/cdf/v<N>/` describes exactly one dimension of change. CDFs are orthogonal and combinable — multiple active CDFs can transform the same codebase in one transformation pass.
+Each CDF in `specification/cdf/v<N>/` describes exactly one dimension of change. CDFs are orthogonal and combinable — multiple active CDFs can transform the same codebase in one transformation pass.
 
 **File naming:** `<category>-NNNN-<short-description>.md`. Categories:
 
@@ -997,8 +1021,8 @@ Each CDF in `sdais/cdf/v<N>/` describes exactly one dimension of change. CDFs ar
 - **Status:** Active
 - **Introduced:** v1 (2026-05-02)
 - **Affects:** all
-- **Source:** sdais/tspec/v3/migration-goals.md
-- **Libraries:** sdais/library/target-api/v2/openapi.yaml
+- **Source:** specification/tspec/v3/migration-goals.md
+- **Libraries:** specification/library/target-api/v2/openapi.yaml
 
 ## Source
 
@@ -1056,15 +1080,15 @@ The Analyzer operates in three-output mode:
 
 1. **Annotates the existing codebase additively.** Every callable unit and every type receives an `[ANN]` block with a freshly generated `(ANN-ID)`, reconstructed `(TASK)`, inferred `(PRE)` and `(POST)`, and a `(CONFIDENCE)` label. Existing logic, signatures, and comments are never modified. In managed-root mode this is the sole role permitted to write annotations into legacy source outside `implementation/`. Where a TRS item ID maps confidently to a unit, `(ORIGIN)` is set to that TRS item ID.
 
-2. **Derives formal RSF item files** in `sdais/rsf/v1/`. Each distinct observable behaviour, quality attribute, or constraint inferred from the code becomes one RSF item.
+2. **Derives formal RSF item files** in `specification/rsf/v1/`. Each distinct observable behaviour, quality attribute, or constraint inferred from the code becomes one RSF item.
 
    When the behavior depends on a validated library adopted by a relevant TRS
    or active CDF, the derived RSF item carries that smallest relevant pinned
    set in `**Libraries:**`. A library never creates an RSF item by itself.
 
-3. **Appends findings** to RSF item files staged in `sdais/rsf/v<N+1>/` for any unclear mappings, using the transformation finding categories `TRS-CONTRADICTS-CODE` and `CODE-INTENT-UNCLEAR`.
+3. **Appends findings** to RSF item files staged in `specification/rsf/v<N+1>/` for any unclear mappings, using the transformation finding categories `TRS-CONTRADICTS-CODE` and `CODE-INTENT-UNCLEAR`.
 
-The full prompt is in `sdais/prompts/analyzer.md`.
+The full prompt is in `sdais/agents/analyzer.md`.
 
 ### Transformation Agent
 
@@ -1086,7 +1110,7 @@ conflict remains, or root placement cannot be honoured.
 
 After transformation, any RSF items not covered by the transformed units are handed to the Generator agent.
 
-The full prompt is in `sdais/prompts/transformation.md`.
+The full prompt is in `sdais/agents/transformation.md`.
 
 ---
 
@@ -1118,7 +1142,7 @@ Any tool, prompt, or human that regenerates `AGENTS.md` must preserve the entire
 - **Reads:** {{artefacts_consumed}}
 - **Writes:** {{artefacts_produced}}
 - **Annotation Permissions:** {{ann_fields_the_agent_may_modify}}
-- **Prompt:** `sdais/prompts/{{agent_file_name}}.md`
+- **Prompt:** `sdais/agents/{{agent_file_name}}.md`
 ```
 
 ### Worked Examples
@@ -1128,24 +1152,24 @@ Any tool, prompt, or human that regenerates `AGENTS.md` must preserve the entire
 - **Role:** Validates domain-specific business rules beyond functional correctness.
 - **Triggers:** Review extension — applied by the Reviewer in every review round.
 - **Reads:** Annotated source files; active RSF items; domain rule catalogue.
-- **Writes:** Findings in the Reviewer round `sdais/proposals/impl/v<R>/report.md` with category `DOMAIN-RULE` and titles prefixed `DOMAIN-`; resolved by the round's IMP proposals.
+- **Writes:** Findings in the Reviewer round `specification/proposals/impl/v<R>/report.md` with category `DOMAIN-RULE` and titles prefixed `DOMAIN-`; resolved by the round's IMP proposals.
 - **Annotation Permissions:** None of its own — the Reviewer sets `(VERIFIED)` on affected blocks.
-- **Prompt:** `sdais/prompts/domain-auditor.md`
+- **Prompt:** `sdais/agents/domain-auditor.md`
 
 #### ComplianceAuditor-GDPR
 
 - **Role:** GDPR-specific data-flow audit; verifies that all personal data handling complies with GDPR requirements.
 - **Triggers:** Review extension — applied by the Reviewer in every review round while at least one active `[ANN]` block carries `(CONSTRAINT:SEC) PII`.
 - **Reads:** Annotated source files; active RSF items; GDPR compliance checklist.
-- **Writes:** Findings in the Reviewer round `sdais/proposals/impl/v<R>/report.md` with category `GDPR` and titles prefixed `GDPR-`; resolved by the round's IMP proposals.
+- **Writes:** Findings in the Reviewer round `specification/proposals/impl/v<R>/report.md` with category `GDPR` and titles prefixed `GDPR-`; resolved by the round's IMP proposals.
 - **Annotation Permissions:** None of its own — the Reviewer sets `(VERIFIED)` on affected blocks.
-- **Prompt:** `sdais/prompts/compliance-auditor-gdpr.md`
+- **Prompt:** `sdais/agents/compliance-auditor-gdpr.md`
 
 ### Rules
 
 Custom agents may use any subset of the standard annotation mutation permissions defined in the Annotation Mutation Rules table. A custom agent whose **Triggers** name the review round is a **review extension**: the Reviewer reads its prompt and applies its checks in the same round, so all implementation findings share one report and one set of Solution Proposals. A review extension defines its own finding category and title prefix (e.g. `DOMAIN-`, `GDPR-`) to distinguish its findings from standard findings. Custom agents never write finding labels into `[ANN]` blocks.
 
-Custom agent prompts live in `sdais/prompts/` alongside the standard prompts, and are versioned through git.
+Custom agent prompts live in `sdais/agents/` alongside the standard prompts, and are versioned through git.
 
 ---
 
@@ -1195,7 +1219,7 @@ func parseAddress(raw string) (host string, port int, err error) {
 func parseAddress(raw string) (host string, port int, err error) {
 ```
 
-The finding itself lives only in `sdais/proposals/impl/v1/report.md`, for example
+The finding itself lives only in `specification/proposals/impl/v1/report.md`, for example
 `### F2: Empty Address Reaches net.SplitHostPort` with
 `- **References:** [ANN-7f3a9c2e] implementation/internal/imap/address.go, [FR-0003]`.
 
@@ -1283,12 +1307,12 @@ Agents must not modify `[ANN]` blocks beyond these permitted actions:
 | Refiner | On units touched by the accepted IMP proposal: update `(AGENT)`, `(ROUND)`, `(DEPENDS-ON)`; set `(VERIFIED) false`; write descriptive fields as the proposal states or when a change makes them factually incorrect, appending `(FIELD-CHANGE)`; write the entire block on units it adds (fresh `(ANN-ID)`); remove the block of a unit it removes |
 | Analyzer | Write the entire block (initial creation on existing code); generate `(ANN-ID)`; write `(CONFIDENCE)` |
 | Transformation | Write the entire block on transformed code; preserve `(ANN-ID)` per split/merge rules; may not modify `(ANN-ID)` beyond those rules; write `(DEPENDS-ON)` |
-| Architect | Does not write `[ANN]` blocks; writes only UTF-8 Markdown under `sdais/adf/v<N>/` |
+| Architect | Does not write `[ANN]` blocks; writes only UTF-8 Markdown under `specification/adf/v<N>/` |
 | Grounder | Does not write `[ANN]` blocks; writes only `**Verified:**` fields in `E-` item files and appends findings to those files |
 
 `(ANN-ID)` is written only at block creation time — by Generator, Analyzer, or the Refiner for a unit an accepted proposal adds. No agent may modify an existing `(ANN-ID)` under any circumstance, except Transformation applying the split/merge rules.
 
-Implementation review findings are not written into `[ANN]` blocks; they live in the Reviewer round reports under `sdais/proposals/impl/`. Blocks written under the earlier per-finding review scheme may still carry `(FINDING:n)`, `(SEVERITY:n)`, `(HINT:n)`, `(FINDING:n:STATUS)`, `(FIELD-CHANGE:n)`, or `(TEST-MODE)` labels and the `(AGENT)` values `SecurityAuditor` or `TestGenerator`. They are legacy history: agents ignore them as input, never add new ones, and leave them in place.
+Implementation review findings are not written into `[ANN]` blocks; they live in the Reviewer round reports under `specification/proposals/impl/`. Blocks written under the earlier per-finding review scheme may still carry `(FINDING:n)`, `(SEVERITY:n)`, `(HINT:n)`, `(FINDING:n:STATUS)`, `(FIELD-CHANGE:n)`, or `(TEST-MODE)` labels and the `(AGENT)` values `SecurityAuditor` or `TestGenerator`. They are legacy history: agents ignore them as input, never add new ones, and leave them in place.
 
 ---
 
@@ -1330,7 +1354,7 @@ Implementation review findings are not written into `[ANN]` blocks; they live in
 
 ### Refinement Labels
 
-Implementation findings are recorded in `sdais/proposals/impl/v<R>/report.md` and resolved through Solution Proposals, not in `[ANN]` blocks. The Refiner documents each descriptive field it changes with one label.
+Implementation findings are recorded in `specification/proposals/impl/v<R>/report.md` and resolved through Solution Proposals, not in `[ANN]` blocks. The Refiner documents each descriptive field it changes with one label.
 
 | Label              | Cardinality | Written by | Description |
 |--------------------|-------------|------------|-------------|
@@ -1340,8 +1364,8 @@ Implementation findings are recorded in `sdais/proposals/impl/v<R>/report.md` an
 
 | Value                    | Description                                                                    |
 |--------------------------|--------------------------------------------------------------------------------|
-| `RequirementsEngineer`   | Clarification and RSF derivation from free-form prose in `sdais/gspec/`        |
-| `TransformationEngineer` | Clarification and TRS/CDF derivation from free-form prose in `sdais/tspec/`   |
+| `RequirementsEngineer`   | Clarification and RSF derivation from free-form prose in `specification/gspec/`        |
+| `TransformationEngineer` | Clarification and TRS/CDF derivation from free-form prose in `specification/tspec/`   |
 | `Generator`              | Initial synthesis of implementation and tests from RSF                         |
 | `Reviewer`        | Review round: build, tests, specification, contracts, security; sets `(VERIFIED)`; writes rounds with Solution Proposals to `proposals/impl/` |
 | `Refiner`         | Applies the accepted implementation Solution Proposal to code and tests        |
@@ -1350,6 +1374,36 @@ Implementation findings are recorded in `sdais/proposals/impl/v<R>/report.md` an
 | `Transformation`  | Transformation: applies CDF transformations; preserves `(ANN-ID)` values       |
 | `Architect`       | Produces the ADF document set from cleared RSF; runs between infrastructure grounding and generation |
 | `Grounder`        | Verifies infrastructure assumptions in `E-` items before generation; appends `ENV-UNRESOLVABLE` findings to E- item files |
+
+### Agent Protocol
+
+Every workflow run uses `./sdais.sh` to create a unique protocol file under
+`log/`. The launcher records UTC start and finish timestamps, the
+agent role, CLI tool, requested model, run ID, and CLI exit code. The requested
+model is the launch argument, not a claim about provider-side routing.
+
+The launcher adds a mandatory `@protocol` instruction to every role, with
+the exact logging command for that run. Agents execute it from the project
+root before each workflow step (`started`) and afterwards (`completed` or
+`blocked`). After creating, modifying, or deleting artefacts, they record the
+corresponding action and exact project-relative paths, including proposal
+filenames and version directories. No artefact contents or planned outputs
+are logged. Steps without artefacts still receive step records.
+
+Protocol writes are an exception to role-specific output restrictions and
+the implementation-root rule: this workflow history belongs in `log/`.
+Never infer tool/model metadata. Without a supplied run context, start through
+the launcher. If logging fails or the CLI cannot execute logging commands,
+report the error and stop rather than continuing without a protocol.
+
+Files are append-only during a run. Each line contains a UTC timestamp, an
+event (`started`, `step`, or `finished`), and tab-separated `key=value` fields.
+Backslashes, tabs, carriage returns, and newlines in fields are escaped as
+`\\`, `\t`, `\r`, and `\n`. Session metadata applies to every step in the same
+file. Updates preserve these files. A nonzero exit is recorded as a failed
+session; zero indicates CLI completion, not verified artefact correctness.
+An uncatchable termination may leave a start record without a finish record.
+Step/output records are agent-reported, not inferred from console text.
 
 ### Scope Levels
 
@@ -1364,7 +1418,7 @@ Implementation findings are recorded in `sdais/proposals/impl/v<R>/report.md` an
 
 ## Finding Categories
 
-SemanticAuditor and Grounder findings are recorded per round in `sdais/proposals/rsf/v<R>/report.md` and `sdais/proposals/env/v<R>/report.md` and resolved through Solution Proposals. Analyzer findings are appended to RSF item files in `## Findings` sections. Each finding has exactly one of the following categories:
+SemanticAuditor and Grounder findings are recorded per round in `specification/proposals/rsf/v<R>/report.md` and `specification/proposals/env/v<R>/report.md` and resolved through Solution Proposals. Analyzer findings are appended to RSF item files in `## Findings` sections. Each finding has exactly one of the following categories:
 
 | Category | Written by | Description |
 |---|---|---|
@@ -1383,7 +1437,7 @@ Implementation findings of the Reviewer use their own categories; see Review Fin
 
 ## Review Finding Categories
 
-Reviewer findings are recorded per round in `sdais/proposals/impl/v<R>/report.md` and resolved through implementation Solution Proposals. Each finding has exactly one category and a severity of `Critical`, `High`, `Medium`, or `Low`.
+Reviewer findings are recorded per round in `specification/proposals/impl/v<R>/report.md` and resolved through implementation Solution Proposals. Each finding has exactly one category and a severity of `Critical`, `High`, `Medium`, or `Low`.
 
 | Category | Description |
 |---|---|
@@ -1409,8 +1463,8 @@ Review extensions (see Custom Agents Extension) add their own categories.
 - **Status:** Active | Dropped | Superseded | Split
 - **Introduced:** v<N> (<YYYY-MM-DD>)
 - **Last modified:** v<N> (<YYYY-MM-DD>)
-- **Source:** sdais/gspec/v<N>/filename.md  ← omit when item was authored directly without Step 0
-- **Libraries:** sdais/library/<library-id>/v<N>/<file>[#<anchor>]  ← optional; comma-separated
+- **Source:** specification/gspec/v<N>/filename.md  ← omit when item was authored directly without Step 0
+- **Libraries:** specification/library/<library-id>/v<N>/<file>[#<anchor>]  ← optional; comma-separated
 - **Verified:** Pending | true | Provisioned    ← Environment items only; omitted for all other types
 
 ## Requirement
@@ -1444,7 +1498,7 @@ field header — TRS items, CDFs, ADFs, and custom agent definitions.
 
 `Libraries` is optional on every RSF type. When present it follows `Source`, or
 `Last modified` if `Source` is absent. Every entry is a concrete, exact-version
-file path under `sdais/library/`, optionally with a heading anchor. Legacy files
+file path under `specification/library/`, optionally with a heading anchor. Legacy files
 without the field remain valid.
 
 ---
@@ -1567,7 +1621,7 @@ statements drive its CDFs.
 
 ## Solution Proposals
 
-Six agents resolve what they find through **Solution Proposals** instead of isolated per-item answers: each proposal resolves *all* questions or findings of a round with one coherent strategy, so the result stays homogeneous and the loop converges. All proposals live under `sdais/proposals/`, one directory per round.
+Six agents resolve what they find through **Solution Proposals** instead of isolated per-item answers: each proposal resolves *all* questions or findings of a round with one coherent strategy, so the result stays homogeneous and the loop converges. All proposals live under `specification/proposals/`, one directory per round.
 
 | Domain | Agent | Round directory | Proposal ID | Resolves | Applied to |
 |---|---|---|---|---|---|
@@ -1751,7 +1805,7 @@ The loop ends when a round reports `Cleared`; the human approval gate follows.
 
 ## Findings Appendix Format
 
-Findings are appended to RSF item files by the Analyzer agent. They appear after a `—` separator as a `## Findings` section within the staged copy of the RSF file in `sdais/rsf/v<N+1>/`. Finding numbers are local to each RSF item file, starting at 1 and incrementing across rounds. SemanticAuditor and Grounder findings are not appended to RSF files; see Solution Proposals.
+Findings are appended to RSF item files by the Analyzer agent. They appear after a `—` separator as a `## Findings` section within the staged copy of the RSF file in `specification/rsf/v<N+1>/`. Finding numbers are local to each RSF item file, starting at 1 and incrementing across rounds. SemanticAuditor and Grounder findings are not appended to RSF files; see Solution Proposals.
 
 Every finding opens with a title, a field list (Category, Severity, References), and a description.
 
@@ -1770,11 +1824,11 @@ finding. Be specific about what text to add, remove, or change.>
 
 ## Template Files
 
-The `0000` files in `sdais/rsf/v1/` are inert scaffolds. They are never processed by any agent. To author a new item, copy the relevant template, rename it with the next available sequence number and a short description, and replace every `{{placeholder}}` with real content. The HTML comments carry the guidance for each field and may be deleted.
+The `0000` files in `specification/rsf/v1/` are inert scaffolds. They are never processed by any agent. To author a new item, copy the relevant template, rename it with the next available sequence number and a short description, and replace every `{{placeholder}}` with real content. The HTML comments carry the guidance for each field and may be deleted.
 
 **Placeholder notation.** Throughout SDAIS, `{{snake_case}}` marks every value a human must supply — numbers, units, names, dates, paths, and free text — in templates, own proposals (`prop-own.md`), finding resolutions, custom agent entries, and approval records. `<angle>` placeholders in format descriptions and prompts mark what an agent fills in. An artefact a human submits must contain no remaining `{{…}}`: an active RSF item with one is reported as `INCOMPLETE`, and an accepted proposal with one is rejected.
 
-### `sdais/rsf/v1/fr-0000-template.md`
+### `specification/rsf/v1/fr-0000-template.md`
 
 ```markdown
 # FR-0000: {{short_title}}
@@ -1791,10 +1845,10 @@ Copy this file, rename it with the next free number and a short description,
 and replace every {{placeholder}}. An active item that still contains a
 placeholder is reported as INCOMPLETE by the SemanticAuditor.
 Title: short title of the functional requirement.
-Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
+Source: specification/gspec/vN/filename.md or specification/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
-sdais/library/library-id/v1/file.md; delete the line if none.
+specification/library/library-id/v1/file.md; delete the line if none.
 -->
 
 ## Requirement
@@ -1812,7 +1866,7 @@ Related: {{related_items}}
 <!-- Cross-references to related items, e.g. [NFR-0001], [AC-0001]; delete the line if none. -->
 ```
 
-### `sdais/rsf/v1/nfr-0000-template.md`
+### `specification/rsf/v1/nfr-0000-template.md`
 
 ```markdown
 # NFR-0000: {{short_title}}
@@ -1829,10 +1883,10 @@ Copy this file, rename it with the next free number and a short description,
 and replace every {{placeholder}}. An active item that still contains a
 placeholder is reported as INCOMPLETE by the SemanticAuditor.
 Title: short title of the non-functional requirement.
-Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
+Source: specification/gspec/vN/filename.md or specification/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
-sdais/library/library-id/v1/file.md; delete the line if none.
+specification/library/library-id/v1/file.md; delete the line if none.
 -->
 
 ## Requirement
@@ -1851,7 +1905,7 @@ Related: {{related_items}}
 <!-- Cross-references to related items; delete the line if none. -->
 ```
 
-### `sdais/rsf/v1/c-0000-template.md`
+### `specification/rsf/v1/c-0000-template.md`
 
 ```markdown
 # C-0000: {{short_title}}
@@ -1868,10 +1922,10 @@ Copy this file, rename it with the next free number and a short description,
 and replace every {{placeholder}}. An active item that still contains a
 placeholder is reported as INCOMPLETE by the SemanticAuditor.
 Title: short title of the constraint.
-Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
+Source: specification/gspec/vN/filename.md or specification/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
-sdais/library/library-id/v1/file.md; delete the line if none.
+specification/library/library-id/v1/file.md; delete the line if none.
 -->
 
 ## Requirement
@@ -1889,7 +1943,7 @@ Related: {{related_items}}
 <!-- Cross-references to related items; delete the line if none. -->
 ```
 
-### `sdais/rsf/v1/e-0000-template.md`
+### `specification/rsf/v1/e-0000-template.md`
 
 ```markdown
 # E-0000: {{short_title}}
@@ -1907,10 +1961,10 @@ Copy this file, rename it with the next free number and a short description,
 and replace every {{placeholder}}. An active item that still contains a
 placeholder is reported as INCOMPLETE by the SemanticAuditor.
 Title: short title of the environment item.
-Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
+Source: specification/gspec/vN/filename.md or specification/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
-sdais/library/library-id/v1/file.md; delete the line if none.
+specification/library/library-id/v1/file.md; delete the line if none.
 Verified: Pending for an element that must already exist (the Grounder
 verifies it and sets true); Provisioned for an element this project creates
 or deploys onto (the Grounder does not verify it).
@@ -1933,7 +1987,7 @@ Related: {{related_items}}
 <!-- Cross-references to related items; delete the line if none. -->
 ```
 
-### `sdais/rsf/v1/ac-0000-template.md`
+### `specification/rsf/v1/ac-0000-template.md`
 
 ```markdown
 # AC-0000: {{short_title}}
@@ -1950,10 +2004,10 @@ Copy this file, rename it with the next free number and a short description,
 and replace every {{placeholder}}. An active item that still contains a
 placeholder is reported as INCOMPLETE by the SemanticAuditor.
 Title: short title of the acceptance criterion.
-Source: sdais/gspec/vN/filename.md or sdais/trs/vN/trs-fr-NNNN-….md;
+Source: specification/gspec/vN/filename.md or specification/trs/vN/trs-fr-NNNN-….md;
 delete the line if the item was authored directly.
 Libraries: optional comma-separated pinned references such as
-sdais/library/library-id/v1/file.md; delete the line if none.
+specification/library/library-id/v1/file.md; delete the line if none.
 -->
 
 ## Requirement

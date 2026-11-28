@@ -1,6 +1,6 @@
 # SDAIS — Introduction
 
-**Version:** v0.14.0 | Read `sdais/SDAIS.md` for the full normative specification.
+**Version:** v0.14.0 | Read `SDAIS.md` for the full normative specification.
 
 ---
 
@@ -35,7 +35,7 @@ Each item is a single Markdown file. Together they form the Requirements Specifi
 Some contracts are clearer and safer when they remain reusable reference
 documents rather than being flattened into requirement prose. SDAIS stores
 these as immutable, project-owned versions under
-`sdais/library/<library-id>/v<N>/`. Human prose or RSF explicitly adopts an
+`specification/library/<library-id>/v<N>/`. Human prose or RSF explicitly adopts an
 exact file with `**Libraries:**`; only then is it normative for that item. RSF
 decides adoption and scope, the pinned file supplies contract detail, approved
 architecture explains the solution without weakening either, and generated
@@ -60,7 +60,7 @@ The paradigm defines a set of specialist agent roles, each with a focused respon
 
 | Prompt | Role | Purpose | Recommended tier |
 |---|---|---|---|
-| `requirements-engineer.md` | RequirementsEngineer | Transforms loose prose in `sdais/gspec/` into formal RSF items; preserves explicit pinned library adoption and asks when its version, file, or scope is unclear | High-reasoning (e.g. Claude Opus) |
+| `requirements-engineer.md` | RequirementsEngineer | Transforms loose prose in `specification/gspec/` into formal RSF items; preserves explicit pinned library adoption and asks when its version, file, or scope is unclear | High-reasoning (e.g. Claude Opus) |
 | `semantic-auditor.md` | SemanticAuditor | Validates RSF items, adopted libraries, and managed-root compatibility before generation | High-reasoning (e.g. Claude Opus) |
 | `grounder.md` | Grounder | Verifies that every Environment item describes something that actually exists in your infrastructure | High-reasoning (e.g. Claude Opus or Sonnet) |
 | `architect.md` | Architect | Produces the traceable ADF set and maps pinned libraries to components, interfaces, integrations, and decisions | High-reasoning (e.g. Claude Opus or Sonnet) |
@@ -81,7 +81,7 @@ Pin the model version for each role in your `AGENTS.md`. Version drift between r
 
 LLMs are stateless between invocations. A Reviewer running in round 3 has no memory of what the Generator intended in round 1 — unless that intent is written into the code itself.
 
-SDAIS solves this with `[ANN]` blocks: structured comment blocks embedded in every generated function, method, and type. They carry the declared task, the RSF items being implemented, preconditions, postconditions, dependencies on other units, and the current verification state. The Reviewer records whether each block is verified; its findings and the proposals that resolve them live in round reports under `sdais/proposals/impl/`, and the Refiner documents every descriptive field it changes in the block itself.
+SDAIS solves this with `[ANN]` blocks: structured comment blocks embedded in every generated function, method, and type. They carry the declared task, the RSF items being implemented, preconditions, postconditions, dependencies on other units, and the current verification state. The Reviewer records whether each block is verified; its findings and the proposals that resolve them live in round reports under `specification/proposals/impl/`, and the Refiner documents every descriptive field it changes in the block itself.
 
 The annotation block is the inter-agent protocol. It is what allows a Reviewer to understand a Generator's intent without re-reading the RSF from scratch, and what allows a Refiner to target the exact block that needs correction. It is also the audit trail: every block carries the round number and the agent role that last touched it.
 
@@ -93,8 +93,8 @@ This is how SDAIS maintains coherence across multiple agents, multiple rounds, a
 
 A full SDAIS project moves through a predictable lifecycle, regardless of the scale of the system:
 
-0. **Draft** (optional) — write rough prose in `sdais/gspec/v1/`; the RequirementsEngineer first interviews you about the environment you take for granted (forms you answer, or delegate with "It's your part, AI."), then refines it into RSF items through rounds of Solution Proposals, of which you accept one each time.
-1. **Specify** — write or review RSF items in `sdais/rsf/v1/`.
+0. **Draft** (optional) — write rough prose in `specification/gspec/v1/`; the RequirementsEngineer first interviews you about the environment you take for granted (forms you answer, or delegate with "It's your part, AI."), then refines it into RSF items through rounds of Solution Proposals, of which you accept one each time.
+1. **Specify** — write or review RSF items in `specification/rsf/v1/`.
 2. **Audit** — the SemanticAuditor resolves adopted libraries, validates the composed contract, and writes complete RSF Solution Proposals; you accept exactly one per round.
 3. **Ground** — the Grounder confirms infrastructure assumptions and proposes solutions for unresolvable items; you accept one.
 4. **Architect** (optional) — the Architect produces a human-reviewed architecture document set before any code is written.
@@ -129,4 +129,4 @@ leaves legacy input intact. From there the standard review loop takes over. See
 - [GREENFIELD.md](GREENFIELD.md) — Step-by-step greenfield workflow, prompt-by-prompt, with process diagram.
 - [TRANSFORMATION.md](TRANSFORMATION.md) — Step-by-step transformation workflow with process diagram.
 - [GLOSSARY.md](GLOSSARY.md) — All acronyms, document types, and annotation block identifiers.
-- `sdais/SDAIS.md` — The full normative specification.
+- `SDAIS.md` — The full normative specification.
